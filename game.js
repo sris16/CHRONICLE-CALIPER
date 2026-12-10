@@ -1,0 +1,285 @@
+// G1153 - CHRONICLE CALIPER
+// Main game JavaScript
+
+const canvas = document.getElementById("game");
+
+const GAME_WIDTH = 960;
+const GAME_HEIGHT = 600;
+
+const pixelRatio = window.devicePixelRatio || 1;
+
+canvas.width = GAME_WIDTH * pixelRatio;
+canvas.height = GAME_HEIGHT * pixelRatio;
+
+const ctx = canvas.getContext("2d");
+
+ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+
+const mainButton = document.getElementById("main-button");
+const screen = document.getElementById("screen");
+const title = document.getElementById("panel-title");
+const message = document.getElementById("panel-copy");
+
+let level = 1;
+let score = 0;
+let timeLeft = 45;
+let timer = null;
+let gameRunning = false;
+let jawPosition = 50;
+let currentPiece = 0;
+let lane = 0;
+let mirrorAngle = 0;
+
+const level1Pieces = [
+  { target: 30, width: 30 },
+  { target: 45, width: 45 },
+  { target: 60, width: 60 },
+  { target: 35, width: 35 },
+  { target: 70, width: 70 },
+  { target: 50, width: 50 }
+];
+
+const level2Pieces = [
+  { target: 25, width: 25, lane: 0 },
+  { target: 40, width: 40, lane: 1 },
+  { target: 55, width: 55, lane: 0 },
+  { target: 65, width: 65, lane: 1 },
+  { target: 35, width: 35, lane: 0 },
+  { target: 75, width: 75, lane: 1 },
+  { target: 45, width: 45, lane: 0 },
+  { target: 60, width: 60, lane: 1 }
+];
+
+let pieces = level1Pieces;
+
+ function showPanel(heading, text, buttonText, action) {
+  title.textContent = heading;
+  message.textContent = text;
+  mainButton.textContent = buttonText;
+  mainButton.onclick = action;
+  screen.classList.remove("hidden");
+}
+
+function startLevel(selectedLevel) {
+  level = selectedLevel;
+  score = 0;
+  currentPiece = 0;
+  lane = 0;
+  mirrorAngle = 0;
+  jawPosition = 50;
+  timeLeft = level === 1 ? 45 : 60;
+  pieces = level === 1 ? level1Pieces : level2Pieces;
+
+  gameRunning = true;
+ screen.classList.add("hidden");
+  clearInterval(timer);
+  timer = setInterval(() => {
+    if (!gameRunning) return;
+
+    timeLeft--; 
+
+    drawGame();
+
+    if (timeLeft <= 0) {
+      endLevel(false);
+    }
+  }, 1000);
+
+  drawGame();
+}
+
+function drawGame() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Background
+  ctx.fillStyle = "#171526";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Decorative background
+  ctx.fillStyle = "#29233b";
+  for (let i = 0; i < 20; i++) {
+    ctx.fillRect(i * 50, 0, 1, canvas.height);
+  }
+
+  // Title
+  ctx.fillStyle = "#f5d88b";
+  ctx.font = "bold 28px Georgia";
+  ctx.textAlign = "center";
+  ctx.fillText("CHRONICLE CALIPER", 450, 45);
+
+  // HUD
+  ctx.font = "18px Arial";
+  ctx.fillStyle = "white";
+  ctx.textAlign = "left";
+  ctx.fillText("Level: " + level, 30, 85);
+  ctx.fillText("Score: " + score, 30, 115);
+  ctx.fillText("Time: " + timeLeft, 30, 145);
+
+  // Target information
+  const piece = pieces[currentPiece];
+
+  if (piece) {
+    ctx.fillStyle = "#f5d88b";
+    ctx.font = "20px Arial";
+    ctx.fillText("Target Width: " + piece.target, 620, 85);
+    ctx.fillText("Piece: " + (currentPiece + 1) + "/" + pieces.length, 620, 115);
+  }
+
+  // Work area
+  ctx.fillStyle = "#5b4936";
+  ctx.fillRect(180, 220, 540, 180);
+
+  ctx.strokeStyle = "#e4bd75";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(180, 220, 540, 180);
+
+  // Lane display
+  if (level === 2) {
+    ctx.fillStyle = "#f5d88b";
+    ctx.font = "16px Arial";
+    ctx.fillText("Lane: " + (lane + 1), 350, 195);
+
+    ctx.save();
+    ctx.translate(650, 170);
+    ctx.rotate(mirrorAngle);
+    ctx.fillStyle = "#9bd9e8";
+    ctx.fillRect(-45, -5, 90, 10);
+    ctx.restore();
+  }
+
+  // Caliper body
+  ctx.fillStyle = "#a9b4c0";
+  ctx.fillRect(300, 285, 300, 15);
+
+  // Left jaw
+  ctx.fillStyle = "#d6e0e8";
+  ctx.fillRect(300, 270, 15, 80);
+
+  // Right jaw
+  ctx.fillRect(300 + jawPosition * 3, 270, 15, 80);
+
+  // Measurement label
+  ctx.fillStyle = "white";
+  ctx.font = "16px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("Measurement: " + jawPosition, 450, 445);
+
+  // Current piece
+  if (piece) {
+    ctx.fillStyle = "#d99a52";
+    ctx.fillRect(330, 320, piece.width * 2, 30);
+  }
+
+  // Instructions
+  ctx.fillStyle = "#f5d88b";
+  ctx.font = "16px Arial";
+  ctx.fillText(
+    "A / LEFT: Decrease    D / RIGHT: Increase    SPACE: Sort",
+    450,
+    520
+  );
+
+  if (level === 2) {
+    ctx.fillText("W / S: Change Lane    M: Rotate Mirror", 450, 550);
+  }
+}
+
+function sortPiece() {
+  if (!gameRunning) return;
+
+  const piece = pieces[currentPiece];
+
+  if (!piece) return;
+
+  const correctWidth = Math.abs(jawPosition - piece.target) <= 3;
+  const correctLane =
+    level === 1 || lane === piece.lane;
+
+  if (correctWidth && correctLane) {
+    score += 10;
+    currentPiece++;
+
+    console.log("Progress:", currentPiece, "/", pieces.length);
+
+    if (currentPiece >= pieces.length) {
+      endLevel(true);
+      return;
+    }
+
+    jawPosition = 50;
+  } else {
+    score = Math.max(0, score - 2);
+  }
+
+  drawGame();
+}
+
+function endLevel(won) {
+  gameRunning = false;
+  clearInterval(timer);
+
+  if (won && level === 1) {
+    showPanel(
+      "LEVEL 1 COMPLETE!",
+      "Well done! You scored " + score + " points.",
+      "Start Level 2",
+      () => startLevel(2)
+    );
+  } else if (won) {
+    showPanel(
+      "GAME COMPLETED!",
+      "Congratulations! Final score: " + score,
+      "Play Again",
+      () => startLevel(1)
+    );
+  } else {
+    showPanel(
+      "TIME UP!",
+      "Your score: " + score,
+      "Try Again",
+      () => startLevel(level)
+    );
+  }
+}
+
+document.addEventListener("keydown", (event) => {
+  if (!gameRunning) return;
+
+  const key = event.key.toLowerCase();
+
+  if (key === "arrowleft" || key === "a") {
+    jawPosition = Math.max(10, jawPosition - 1);
+  }
+
+  if (key === "arrowright" || key === "d") {
+    jawPosition = Math.min(100, jawPosition + 1);
+  }
+
+  if (key === " ") {
+    event.preventDefault();
+    sortPiece();
+    return;
+  }
+
+  if (level === 2) {
+    if (key === "w") lane = 0;
+    if (key === "s") lane = 1;
+
+    if (key === "m") {
+      mirrorAngle += Math.PI / 4;
+    }
+  }
+
+  drawGame();
+});
+
+// Initial screen
+drawGame();
+
+showPanel(
+  "CHRONICLE CALIPER",
+  "Measure and sort the manuscript pieces before time runs out!",
+  "Start Level 1",
+  () => startLevel(1)
+);

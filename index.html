@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Chronicle Caliper</title>
+ <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    
+ <main class="game-shell">
+ <header class="topbar">
+ <div>
+ <p class="eyebrow">ILLUMINATED MANUSCRIPT • PUZZLE WORKSHOP</p>
+ <h1>Chronicle <span>Caliper</span></h1>
+ </div>
+ <div class="project-tag">G1153 <span>•</span> ACTION-PUZZLE</div>
+ </header>
+ <section class="game-frame">
+ <canvas id="game" width="960" height="600" aria-label="Chronicle Caliper game"></canvas>
+ <div class="screen" id="screen">
+ <div class="panel">
+ <p class="eyebrow">THE SCRIBE'S WORKSHOP</p>
+ <h2 id="panel-title">Chronicle Caliper</h2>
+ <p id="panel-copy">Align the brass vernier jaws, measure each incoming piece, and sort it 
+before the manuscript ink fades.</p>
+ <button id="main-button">Start Level 1</button>
+ <p class="small-note">A/D or ←/→ adjust • SPACE sorts • W/S changes lane • M turns mirrors</p>
+ </div>
+ </div>
+ </section>
+ <section class="control-strip">
+ <div class="control"><kbd>←</kbd><kbd>→</kbd><span>Adjust jaws</span></div>
+ <div class="control"><kbd>SPACE</kbd><span>Measure & sort</span></div>
+ <div class="control"><kbd>W</kbd><kbd>S</kbd><span>Choose lane (Level 2)</span></div>
+ <div class="control"><kbd>M</kbd><span>Rotate mirrors</span></div>
+ <button class="quiet-button" id="restart-button">Restart level</button>
+ </section>
+ <footer>G1153 • Chronicle Caliper <span>Built with HTML5 Canvas + JavaScript</span></footer>
+ </main>
+ <script src="game.js"></script>
+ </body>
+</html>
+
+
+
+

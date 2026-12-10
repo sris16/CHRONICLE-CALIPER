@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Chronicle Caliper</title>
+ <link rel="stylesheet" href="style.css">
+</head>
+<body>
+ <main class="game-shell">
+ <header class="topbar">
+ <div>
+ <p class="eyebrow">ILLUMINATED MANUSCRIPT • PUZZLE WORKSHOP</p>
+ <h1>Chronicle <span>Caliper</span></h1>
+ </div>
+ <div class="project-tag">G1153 <span>•</span> ACTION-PUZZLE</div>
+ </header>
+ <section class="game-frame">
+ <canvas id="game" width="960" height="600" aria-label="Chronicle Caliper game"></canvas>
+ <div class="screen" id="screen">
+ <div class="panel">
+ <p class="eyebrow">THE SCRIBE'S WORKSHOP</p>
+ <h2 id="panel-title">Chronicle Caliper</h2>
+ <p id="panel-copy">Align the brass vernier jaws, measure each incoming piece, and sort it 
+before the manuscript ink fades.</p>
+ <button id="main-button">Start Level 1</button>
+ <p class="small-note">A/D or ←/→ adjust • SPACE sorts • W/S changes lane • M turns mirrors</p>
+ </div>
+ </div>
+ </section>
+ <section class="control-strip">
+ <div class="control"><kbd>←</kbd><kbd>→</kbd><span>Adjust jaws</span></div>
+ <div class="control"><kbd>SPACE</kbd><span>Measure & sort</span></div>
+ <div class="control"><kbd>W</kbd><kbd>S</kbd><span>Choose lane (Level 2)</span></div>
+ <div class="control"><kbd>M</kbd><span>Rotate mirrors</span></div>
+ <button class="quiet-button" id="restart-button">Restart level</button>
+ </section>
+ <footer>G1153 • Chronicle Caliper <span>Built with HTML5 Canvas + JavaScript</span></footer>
+ </main>
+ <script src="game.js"></script>
+ </body>
+</html>
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;
+600;700&display=swap');
+:root {
+ --ink: #292016;
+ --paper: #ead8ae;
+ --gold: #b77b32;
+ --dark: #17130f;
+ --muted: #78654a;
+}
+* { box-sizing: border-box; }
+body {
+ margin: 0;
+ min-height: 100vh;
+ padding: 22px;
+ display: grid;
+ place-items: center;
+ color: #f4e7c8;
+ background: radial-gradient(circle at top, #51402c 0, #211a14 55%, #100e0c 100%);
+ font-family: Inter, Arial, sans-serif;
+}
+.game-shell { width: min(100%, 1040px); }
+.topbar {
+ display: flex; align-items: end; justify-content: space-between;
+ gap: 16px; margin: 0 0 14px;
+}
+.eyebrow { margin: 0 0 7px; color: #cba66b; font-size: 10px; letter-spacing: 2.2px; font-weight: 700; }
+h1 { margin: 0; font: 700 clamp(25px, 4vw, 38px) Cinzel, Georgia, serif; letter-spacing: .5px; }
+h1 span { color: #d8ad68; }
+.project-tag { color: #d7c39d; font-size: 11px; letter-spacing: 1.5px; padding-bottom: 6px; }
+.project-tag span { color: #bd8a45; }
+.game-frame {
+ position: relative; overflow: hidden; border: 3px solid #a7793e;
+ border-radius: 13px; background: #d9c18e;
+ box-shadow: 0 18px 55px #0009, inset 0 0 0 4px #4a321e;
+}
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; }
+.screen {
+ position: absolute; inset: 0; display: grid; place-items: center;
+ padding: 18px; background: #160f0bc9; backdrop-filter: blur(3px);
+}
+.screen.hidden { display: none; }
+.panel {
+ width: min(100%, 510px); text-align: center; padding: 30px 28px;
+ border: 1px solid #c69a59; border-radius: 12px;
+ background: linear-gradient(145deg, #3b2b1c, #21180f);
+ box-shadow: 0 14px 45px #0009;
+}
+.panel h2 { margin: 7px 0 12px; font: 700 clamp(24px, 4vw, 36px) Cinzel, Georgia, serif; color: #f0d7a4; 
+}
+.panel p:not(.eyebrow) { color: #d8c7a6; line-height: 1.6; font-size: 14px; }
+button {
+ border: 0; border-radius: 7px; padding: 12px 23px; cursor: pointer;
+ color: #20170d; background: linear-gradient(#e8c27b, #b77b32);
+ font-weight: 800; letter-spacing: .4px; box-shadow: 0 3px 0 #70471f;
+}
+button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.small-note { font-size: 11px !important; color: #bda780 !important; margin: 18px 0 0 !important; }
+.control-strip {
+ display: flex; flex-wrap: wrap; align-items: center; gap: 13px 20px;
+ padding: 14px 2px; color: #d8c7a6; font-size: 11px;
+}
+.control { display: flex; align-items: center; gap: 5px; }
+.control span { margin-left: 3px; }
+kbd {
+ min-width: 24px; text-align: center; padding: 5px 7px; border-radius: 4px;
+ border: 1px solid #8b704c; background: #30251a; color: #f4dfb5;
+ font: 700 10px Inter, sans-serif; box-shadow: 0 2px 0 #100d0a;
+}
+.quiet-button {
+ margin-left: auto; padding: 8px 12px; color: #e9d6b1;
+ background: #463522; border: 1px solid #87683e; box-shadow: none; font-size: 11px;
+}
+footer { display: flex; justify-content: space-between; color: #9d8969; font-size: 10px; letter-spacing:
+.5px; }
+@media (max-width: 650px) {
+ body { padding: 10px; }
+ .topbar { align-items: start; flex-direction: column; }
+ .project-tag { padding: 0; }
+ .control-strip { gap: 10px; }
+ .quiet-button { margin-left: 0; }
+ footer { gap: 8px; flex-direction: column; }
+ .panel { padding: 20px 15px; }
+}
+
+
+// G1153 - Chronicle Caliper
+// A small 2D measuring-and-sorting game built with HTML5 Canvas.
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const screen = document.getElementById("screen");
+const panelTitle = document.getElementById("panel-title");
+const panelCopy = document.getElementById("panel-copy");
+const mainButton = document.getElementById("main-button");
+const restartButton = document.getElementById("restart-button");
+const W = canvas.width;
+const H = canvas.height;
+const levels = {
+ 1: { name: "The Scribe's Bench", total: 6, time: 82, lanes: 1, tolerance: 0.22 },
+ 2: { name: "The Twin Manuscript", total: 8, time: 105, lanes: 2, tolerance: 0.16 }
+};
+let game = {};
+let lastTime = 0;
+let particles = [];
+function newPart() {
+ const lane = levels[game.level].lanes === 1 ? 0 : Math.floor(Math.random() * 2);
+ const target = Number((2.4 + Math.random() * 4.8).toFixed(1));
+ return { lane, target, shown: Number((target + (Math.random() * 1.2 - 0.6)).toFixed(1)) };
+}
+function startLevel(level) {
+ game = {
+ mode: "playing", level, score: level === 1 ? 0 : game.score || 0,
+ time: levels[level].time, sorted: 0, jaw: 2.4, lane: 0,
+ mirrorAngle: 0, mirrorOn: false, feedback: "Adjust the jaws to match the target width.",
+ feedbackTime: 3, part: null, partX: 170, combo: 0, lastSort: "none"
+ };
+ game.part = newPart();
+ particles = [];
+ screen.classList.add("hidden");
+}
+function showPanel(title, copy, buttonText, action) {
+ panelTitle.textContent = title;
+ panelCopy.textContent = copy;
+ mainButton.textContent = buttonText;
+ mainButton.onclick = action;
+ screen.classList.remove("hidden");
+}
+function endLevel(won) {
+ game.mode = won ? "won" : "lost";
+ if (won && game.level === 1) {
+ showPanel("Level 1 Complete!", `You sorted all six pieces. Current score: ${game.score}. The twin 
+manuscript awaits.`, "Start Level 2", () => startLevel(2));
+ } else if (won) {
+ showPanel("Manuscript Restored!", `Both levels complete! Final score: ${game.score}. You mastered 
+the Chronicle Caliper.`, "Play Again", () => startLevel(1));
+ } else {
+ showPanel("The Ink Has Faded", `You sorted ${game.sorted} of ${levels[game.level].total} pieces. 
+Score: ${game.score}. Try adjusting more carefully.`, "Try Again", () => startLevel(game.level));
+ }
+}
+function adjustJaw(amount) {
+ if (game.mode !== "playing") return;
+ game.jaw = Math.max(1.0, Math.min(8.0, Math.round((game.jaw + amount) * 10) / 10));
+}
+function sortPart() {
+ if (game.mode !== "playing") return;
+ const level = levels[game.level];
+ const laneCorrect = game.level === 1 || game.lane === game.part.lane;
+ const widthCorrect = Math.abs(game.jaw - game.part.target) <= level.tolerance;
+ if (laneCorrect && widthCorrect) {
+ game.combo++;
+ const points = 100 + Math.min(game.combo - 1, 5) * 25;
+ game.score += points;
+ game.time = Math.min(level.time + 25, game.time + 4);
+ game.feedback = `Perfect sort! +${points} points • +4 seconds`;
+ game.lastSort = "good";
+ burst(700, game.part.lane === 0 ? 360 : 455, "#d59b42");
+ } else {
+ game.combo = 0;
+ game.time = Math.max(0, game.time - 5);
+ game.feedback = !laneCorrect ? "Wrong lane! Choose the lane marked on the piece." :
+ `Not quite. Target ${game.part.target.toFixed(1)} • Your setting ${game.jaw.toFixed(1)}.`;
+ game.lastSort = "bad";
+ burst(700, game.part.lane === 0 ? 360 : 455, "#8f4936");
+ }
+ game.sorted++;
+ game.feedbackTime = 2.4;
+ if (game.sorted >= level.total) {
+ if (game.level === 1) setTimeout(() => { if (game.mode === "playing") endLevel(true); }, 450);
+ else setTimeout(() => { if (game.mode === "playing") endLevel(true); }, 450);
+ } else {
+ game.part = newPart();
+ game.jaw = 2.4;
+ game.lane = 0;
+ }
+}
+function burst(x, y, color) {
+ for (let i = 0; i < 18; i++) {
+ const a = Math.random() * Math.PI * 2;
+ const speed = 35 + Math.random() * 110;
+ particles.push({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: 0.65, color });
+ }
+}
+function keyDown(e) {
+ const key = e.key.toLowerCase();
+ if ([" ", "arrowleft", "arrowright", "arrowup", "arrowdown"].includes(key)) e.preventDefault();
+ if (key === "arrowleft" || key === "a") adjustJaw(-0.1);
+ if (key === "arrowright" || key === "d") adjustJaw(0.1);
+ if (key === " " || key === "enter") sortPart();
+ if (key === "w" || key === "arrowup") {
+ if (game.mode === "playing" && game.level === 2) game.lane = 0;
+ }
+ if (key === "s" || key === "arrowdown") {
+ if (game.mode === "playing" && game.level === 2) game.lane = 1;
+ }
+ if (key === "m" && game.mode === "playing" && game.level === 2) {
+ game.mirrorOn = !game.mirrorOn;
+ game.mirrorAngle += Math.PI / 4;
+ game.feedback = game.mirrorOn ? "Mirror panels rotated 45°." : "Mirror panels returned to their rest 
+position.";
+ game.feedbackTime = 1.5;
+ }
+}
+window.addEventListener("keydown", keyDown);
+restartButton.addEventListener("click", () => {
+ if (game.level) startLevel(game.level);
+ else startLevel(1);
+});
+mainButton.addEventListener("click", () => startLevel(1));
+function drawBackground() {
+ const g = ctx.createLinearGradient(0, 0, 0, H);
+ g.addColorStop(0, "#e8d7ae"); g.addColorStop(1, "#c6a875");
+ ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+ // Paper grain and manuscript ruling.
+ ctx.globalAlpha = 0.12;
+ for (let y = 28; y < H; y += 32) {
+ ctx.strokeStyle = "#79552e"; ctx.lineWidth = 1;
+ ctx.beginPath(); ctx.moveTo(25, y); ctx.lineTo(W - 25, y); ctx.stroke();
+ }
+ ctx.globalAlpha = 1;
+ ctx.strokeStyle = "#8e6635"; ctx.lineWidth = 5; ctx.strokeRect(12, 12, W - 24, H - 24);
+ ctx.strokeStyle = "#e9d4a8"; ctx.lineWidth = 1; ctx.strokeRect(20, 20, W - 40, H - 40);
+ // Decorative corner flourishes.
+ ctx.fillStyle = "#8c5427";
+ for (const [x, y] of [[42,42],[W-42,42],[42,H-42],[W-42,H-42]]) {
+ ctx.beginPath(); ctx.arc(x,y,7,0,Math.PI*2); ctx.fill();
+ }
+}
+function text(str, x, y, size=18, color="#342417", align="left", font="Georgia") {
+ ctx.fillStyle = color; ctx.font = `bold ${size}px ${font}`; ctx.textAlign = align; ctx.fillText(str, x,
+ y);
+}
+function drawCaliper(x, y, width) {
+ const scale = 48;
+ const jawW = width * scale;
+ ctx.save(); ctx.translate(x, y);
+ // Main brass beam.
+ ctx.fillStyle = "#795126"; ctx.fillRect(-185, 0, 370, 13);
+ ctx.fillStyle = "#d9ad61"; ctx.fillRect(-185, 2, 370, 6);
+ for (let i = 0; i <= 36; i++) {
+ const tx = -180 + i * 10;
+ ctx.strokeStyle = "#5d3b1d"; ctx.lineWidth = 1;
+ ctx.beginPath(); ctx.moveTo(tx, 1); ctx.lineTo(tx, i % 5 === 0 ? 19 : 11); ctx.stroke();
+ }
+ // Fixed and sliding jaws.
+ ctx.fillStyle = "#94652f";
+ ctx.fillRect(-170, -42, 12, 55); ctx.fillRect(-170, -42, 43, 10);
+ ctx.fillRect(-170 + jawW, -42, 12, 55); ctx.fillRect(-170 + jawW - 31, -42, 43, 10);
+ ctx.fillStyle = "#e4bd76";
+ ctx.fillRect(-167, -39, 5, 48); ctx.fillRect(-167 + jawW, -39, 5, 48);
+ ctx.fillStyle = "#573817"; ctx.fillRect(-175, 20, 360, 5);
+ ctx.restore();
+}
+function drawWorkshop() {
+ drawBackground();
+ text("THE CHRONICLE WORKSHOP", 38, 56, 15, "#65431f");
+ text("✦", 920, 57, 23, "#9b692f", "center");
+ // Table.
+ ctx.fillStyle = "#78502c"; ctx.fillRect(70, 420, 820, 18);
+ ctx.fillStyle = "#9a6a38"; ctx.fillRect(90, 438, 22, 90); ctx.fillRect(848, 438, 22, 90);
+ // Decorative book and candle.
+ ctx.fillStyle = "#6b3024"; ctx.fillRect(70, 335, 95, 72);
+ ctx.strokeStyle = "#d5b36f"; ctx.lineWidth = 3; ctx.strokeRect(77, 342, 81, 58);
+ text("LIBER", 117, 377, 13, "#e5c98f", "center");
+ ctx.fillStyle = "#eee0bb"; ctx.fillRect(820, 292, 18, 65);
+ ctx.fillStyle = "#e99b36"; ctx.beginPath(); ctx.ellipse(829, 286, 8, 16, 0, 0, Math.PI*2); ctx.fill();
+ ctx.fillStyle = "#7c5229"; ctx.fillRect(814, 354, 30, 9);
+}
+function drawPart() {
+ if (!game.part) return;
+ const y = game.part.lane === 0 ? 335 : 455;
+ const x = 690;
+ ctx.save();
+ ctx.translate(x, y);
+ ctx.fillStyle = "#8a3d2b";
+ ctx.fillRect(-34, -18, 68, 36);
+ ctx.fillStyle = "#d99d59";
+ ctx.fillRect(-27, -12, 54, 24);
+ ctx.strokeStyle = "#64351f"; ctx.lineWidth = 2; ctx.strokeRect(-34, -18, 68, 36);
+ ctx.restore();
+ text(`PIECE ${game.sorted + 1}`, x, y - 34, 12, "#56391f", "center");
+ text(`Lane ${game.part.lane + 1}`, x, y + 42, 11, "#56391f", "center");
+}
+function drawMirrors() {
+ if (game.level !== 2) return;
+ for (let i = 0; i < 2; i++) {
+ const x = i === 0 ? 405 : 555;
+ const y = i === 0 ? 300 : 430;
+ ctx.save(); ctx.translate(x, y); ctx.rotate(game.mirrorAngle);
+ ctx.fillStyle = "#6f8b8a"; ctx.fillRect(-48, -7, 96, 14);
+ ctx.strokeStyle = "#e8f2d6"; ctx.lineWidth = 2; ctx.strokeRect(-48, -7, 96, 14);
+ ctx.restore();
+ }
+}
+function drawHUD() {
+ const level = levels[game.level];
+ ctx.fillStyle = "#3c2a18"; ctx.fillRect(34, 72, 892, 83);
+ ctx.strokeStyle = "#bd9254"; ctx.lineWidth = 2; ctx.strokeRect(34, 72, 892, 83);
+ text(`LEVEL ${game.level} • ${level.name.toUpperCase()}`, 52, 101, 14, "#f0d7a4");
+ text(`SCORE ${game.score}`, 52, 133, 17, "#fff0cf");
+ text(`TIME ${Math.ceil(game.time)}s`, 480, 111, 21, game.time < 18 ? "#ff9b78" : "#fff0cf", "center");
+ text(`SORTED ${game.sorted}/${level.total}`, 900, 101, 14, "#f0d7a4", "right");
+ text(`COMBO x${game.combo}`, 900, 133, 15, "#f0d7a4", "right");
+ // Target instruction panel.
+ ctx.fillStyle = "#f0dfb9"; ctx.fillRect(185, 175, 590, 70);
+ ctx.strokeStyle = "#9b6c34"; ctx.strokeRect(185, 175, 590, 70);
+ text("TARGET WIDTH", 480, 198, 12, "#74502c", "center");
+ text(`${game.part.target.toFixed(1)} mm ± ${level.tolerance.toFixed(2)} mm`, 480, 229, 25, "#3d2817", 
+"center");
+ text(`YOUR CALIPER: ${game.jaw.toFixed(1)} mm`, 480, 275, 17, "#57391f", "center");
+ // Measurement gauge.
+ ctx.fillStyle = "#8a6338"; ctx.fillRect(305, 292, 350, 8);
+ const marker = 305 + ((game.jaw - 1) / 7) * 350;
+ ctx.fillStyle = "#a43f2b"; ctx.fillRect(marker - 5, 285, 10, 22);
+ text("1 mm", 305, 322, 10, "#68451f");
+ text("8 mm", 655, 322, 10, "#68451f", "right");
+ if (game.level === 2) {
+ text(`ACTIVE LANE: ${game.lane + 1} (W/S)`, 480, 516, 14, "#57391f", "center");
+ text("PRESS M TO ROTATE MIRROR PANELS 45°", 480, 540, 11, "#78542c", "center");
+ }
+ text(game.feedback, 480, 575, 14, game.lastSort === "bad" ? "#8b2f21" : "#4f6b35", "center");
+ }
+function update(dt) {
+ if (game.mode === "playing") {
+ game.time -= dt;
+ if (game.time <= 0) { game.time = 0; endLevel(false); }
+ if (game.feedbackTime > 0) game.feedbackTime -= dt;
+ }
+ particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
+ particles = particles.filter(p => p.life > 0);
+ }
+function drawParticles() {
+ particles.forEach(p => {
+ ctx.globalAlpha = Math.max(0, p.life / 0.65);
+ ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI*2); ctx.fill();
+ });
+ ctx.globalAlpha = 1;
+}
+function render() {
+ drawWorkshop();
+ if (game.level) {
+ drawMirrors();
+ drawPart();
+ drawCaliper(480, 390, game.jaw);
+ if (game.mode === "playing") drawHUD();
+ else {
+ text("THE WORKSHOP IS AT REST", 480, 570, 15, "#4e351f", "center");
+ }
+ } else {
+ text("A MEASURING PUZZLE IN TWO CHAPTERS", 480, 260, 23, "#55381e", "center");
+ text("Restore the manuscript, one precise measurement at a time.", 480, 300, 15, "#654727", 
+"center");
+ drawCaliper(480, 390, 4.2);
+ }
+ drawParticles();
+}
+function loop(timestamp) {
+ const dt = Math.min((timestamp - lastTime) / 1000 || 0, 0.05);
+ lastTime = timestamp;
+ update(dt);
+ render();
+ requestAnimationFrame(loop);
+}
+game = { mode: "menu", level: 0, score: 0 };
+showPanel("Chronicle Caliper", "Align the brass vernier jaws, measure each incoming piece, and sort it
+before the manuscript ink fades.", "Start Level 1", () => startLevel(1));
+requestAnimationFrame(loop);
