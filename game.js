@@ -37,6 +37,8 @@ let currentPiece = 0;
 let lane = 0;
 let mirrorAngle = 0;
 
+// PHASE 24 - VISUAL FLASH EFFECT
+  let flashEffect = 0;
 
 // PHASE 23 - SOUND EFFECTS
 const audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -478,9 +480,20 @@ ctx.fillText(sortMessage, 450, 570);
     520
   );
 
-  if (level === 2) {
-    ctx.fillText("W / S: Change Lane    M: Rotate Mirror", 450, 550);
-  }
+ if (level === 2) {
+  ctx.fillText("W / S: Change Lane    M: Rotate Mirror", 450, 550);
+}
+
+// PHASE 24 - VISUAL FLASH EFFECT
+if (flashEffect > 0) {
+  ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+  ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+  flashEffect = 0;
+
+  setTimeout(() => {
+    drawGame();
+  }, 120);
+}
 }
 
 // PHASE 13 - COMBO SYSTEM
@@ -495,6 +508,9 @@ function sortPiece() {
   const correctLane = level === 1 || lane === piece.lane;
 
   if (correctWidth && correctLane) {
+
+    // PHASE 24 - TRIGGER FLASH
+     flashEffect = 1;
 
     // PHASE 23 - CORRECT SORT SOUND
     playSound(800, 0.15);
