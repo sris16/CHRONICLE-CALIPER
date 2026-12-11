@@ -63,6 +63,9 @@ function playSound(frequency, duration) {
 let combo = 0;
 let comboBonus = 0;
 
+// PHASE 27 - HIGH SCORE SYSTEM
+let highScore = Number(localStorage.getItem("chronicleHighScore")) || 0;
+
 // PHASE 21 - PAUSE SYSTEM 
 let isPaused = false;
 
@@ -215,6 +218,10 @@ ctx.fillText("Level: " + level, 30, 85);
 
 ctx.fillStyle = "#176b36";
 ctx.fillText("Score: " + score, 30, 115);
+// PHASE 27 - HIGH SCORE DISPLAY
+ctx.fillStyle = "#8b5a24";
+ctx.font = "bold 18px Georgia";
+ctx.fillText("High Score: " + highScore, 30, 240);
 
 ctx.fillStyle = "#fff4d8";
 ctx.font = "16px Arial";
@@ -536,6 +543,10 @@ if (combo >= 5) {
 }
 
 score += 10 + comboBonus;
+if (score > highScore) {
+  highScore = score;
+  localStorage.setItem("chronicleHighScore", highScore);
+}
 
     sortMessage = combo >= 3
       ? "COMBO x" + combo + "! +" + (10 + comboBonus) + " POINTS"
