@@ -99,15 +99,21 @@ const level2Pieces = [
   { target: 70, width: 70, lane: 0 }
 ];
 
+
+
 let pieces = level1Pieces;
 
  function showPanel(heading, text, buttonText, action) {
   title.textContent = heading;
   message.textContent = text;
   mainButton.textContent = buttonText;
-  mainButton.onclick = action;
+  mainButton.onclick =  action;
+    
+  
+
   screen.classList.remove("hidden");
 }
+
 
 function startLevel(selectedLevel) {
   level = selectedLevel;
@@ -118,6 +124,7 @@ function startLevel(selectedLevel) {
   jawPosition = 50;
   timeLeft = level === 1 ? 90 : 120;
   pieces = level === 1 ? level1Pieces : level2Pieces;
+
   
   // PHASE 15 - LEVEL 1 TUTORIAL
 if (level === 1) {
@@ -486,15 +493,17 @@ ctx.fillText(sortMessage, 450, 570);
 
 // PHASE 24 - VISUAL FLASH EFFECT
 if (flashEffect > 0) {
-  ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
-  ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-  flashEffect = 0;
+  ctx.fillStyle = flashEffect === 2
+    ? "rgba(255, 0, 0, 0.35)"
+    : "rgba(255, 255, 255, 0.35)";
 
-  setTimeout(() => {
-    drawGame();
-  }, 120);
-}
-}
+  ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+
+  flashEffect = 0;
+} // END OF IF STATEMENT 
+
+}  // END OF drawGame()
+
 
 // PHASE 13 - COMBO SYSTEM
 
@@ -548,6 +557,9 @@ score += 10 + comboBonus;
 
   score = Math.max(0, score - 2);
 
+  // PHASE 25 - WRONG ANSWER RED FLASH 
+   flashEffect =2;
+   
   // PHASE 23 - WRONG SORT SOUND
     playSound(200, 0.25);
 
