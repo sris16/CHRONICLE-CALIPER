@@ -37,6 +37,26 @@ let currentPiece = 0;
 let lane = 0;
 let mirrorAngle = 0;
 
+
+// PHASE 23 - SOUND EFFECTS
+const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+function playSound(frequency, duration) {
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  oscillator.frequency.value = frequency;
+  oscillator.type = "sine";
+
+  gain.gain.value = 0.1;
+
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + duration);
+}
+
 // PHASE 13 - COMBO VARIABLES
 let combo = 0;
 let comboBonus = 0;
@@ -476,6 +496,9 @@ function sortPiece() {
 
   if (correctWidth && correctLane) {
 
+    // PHASE 23 - CORRECT SORT SOUND
+    playSound(800, 0.15);
+
    // PHASE 19 - ADVANCED SCORING
 combo++;
 
@@ -508,6 +531,9 @@ score += 10 + comboBonus;
 } else {
 
   score = Math.max(0, score - 2);
+
+  // PHASE 23 - WRONG SORT SOUND
+    playSound(200, 0.25);
 
   combo = 0;
   comboBonus = 0;
