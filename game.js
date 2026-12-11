@@ -250,6 +250,26 @@ ctx.fillText(
   30,
   175
 );
+
+// PHASE 28 - LEVEL PROGRESS BAR
+
+const progress = currentPiece / pieces.length;
+
+ctx.fillStyle = "#5b4936";
+ctx.fillRect(30, 270, 200, 15);
+
+ctx.fillStyle = "#176b36";
+ctx.fillRect(30, 270, 200 * progress, 15);
+
+ctx.strokeStyle = "#8b5a24";
+ctx.lineWidth = 2;
+ctx.strokeRect(30, 270, 200, 15);
+
+ctx.fillStyle = "#292016";
+ctx.font = "bold 13px Arial";
+ctx.textAlign = "left";
+ctx.fillText("LEVEL PROGRESS", 30, 260);
+
 // PHASE 13 - COMBO DISPLAY
 ctx.fillStyle = "#8b5a24";
 ctx.font = "bold 18px Georgia";
