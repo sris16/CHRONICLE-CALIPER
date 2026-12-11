@@ -629,12 +629,12 @@ sortMessageColor = "#176b36";
       () => startLevel(2)
     );
   } else if (won) {
-    showPanel(
-      "GAME COMPLETED!",
-      "Congratulations! Final score: " + score,
-      "Play Again",
-      () => startLevel(1)
-    );
+   showPanel(
+  "CHRONICLE CALIPER - COMPLETED!",
+  "Congratulations! You have completed both levels!",
+  "Play Again",
+  () => startLevel(1)
+);
   } else {
   sortMessage = "GAME OVER!";
   sortMessageColor = "#b22222";
