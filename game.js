@@ -601,13 +601,16 @@ sortMessageColor = "#176b36";
       () => startLevel(1)
     );
   } else {
-    showPanel(
-      "TIME UP!",
-      "Your score: " + score,
-      "Try Again",
-      () => startLevel(level)
-    );
-  }
+  sortMessage = "GAME OVER!";
+  sortMessageColor = "#b22222";
+
+  showPanel(
+    "GAME OVER!",
+    "Time is over! Your final score: " + score,
+    "Try Again",
+    () => startLevel(level)
+  );
+}
 }
 
 // PHASE 10 - IMPROVED GAME CONTROLS
