@@ -31,6 +31,10 @@ let currentPiece = 0;
 let lane = 0;
 let mirrorAngle = 0;
 
+// PHASE 13 - COMBO VARIABLES
+let combo = 0;
+let comboBonus = 0;
+
 const level1Pieces = [
   { target: 30, width: 30 },
   { target: 45, width: 45 },
@@ -180,6 +184,12 @@ ctx.fillText(
   30,
   175
 );
+// PHASE 13 - COMBO DISPLAY
+ctx.fillStyle = "#8b5a24";
+ctx.font = "bold 18px Georgia";
+ctx.textAlign = "left";
+ctx.fillText("Combo: x" + combo, 30, 200);
+
 
   // Target information
   const piece = pieces[currentPiece];
@@ -406,6 +416,8 @@ if (piece) {
   }
 }
 
+// PHASE 13 - COMBO SYSTEM
+
 function sortPiece() {
   if (!gameRunning) return;
 
@@ -416,8 +428,17 @@ function sortPiece() {
   const correctLane = level === 1 || lane === piece.lane;
 
   if (correctWidth && correctLane) {
-    score += 10;
-    sortMessage = "CORRECT! +10 POINTS";
+
+    combo++;
+
+    comboBonus = combo >= 3 ? 5 : 0;
+
+    score += 10 + comboBonus;
+
+    sortMessage = combo >= 3
+      ? "COMBO x" + combo + "! +" + (10 + comboBonus) + " POINTS"
+      : "CORRECT! +10 POINTS";
+
     sortMessageColor = "#176b36";
 
     currentPiece++;
@@ -429,23 +450,20 @@ function sortPiece() {
     }
 
     jawPosition = 50;
+
   } else {
+
     score = Math.max(0, score - 2);
 
-    if (!correctWidth) {
-      sortMessage = "INCORRECT WIDTH! -2 POINTS";
-    } else {
-      sortMessage = "WRONG LANE! -2 POINTS";
-    }
+    combo = 0;
+    comboBonus = 0;
 
+    sortMessage = "INCORRECT! -2 POINTS";
     sortMessageColor = "#a32929";
   }
 
- 
   drawGame();
 }
-let sortMessage ="";
-let sortMessageColor ="#176b36";
 
 function endLevel(won) {
   gameRunning = false;
