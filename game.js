@@ -472,11 +472,18 @@ function sortPiece() {
 
   if (correctWidth && correctLane) {
 
-    combo++;
+   // PHASE 19 - ADVANCED SCORING
+combo++;
 
-    comboBonus = combo >= 3 ? 5 : 0;
+if (combo >= 5) {
+  comboBonus = 10;
+} else if (combo >= 3) {
+  comboBonus = 5;
+} else {
+  comboBonus = 0;
+}
 
-    score += 10 + comboBonus;
+score += 10 + comboBonus;
 
     sortMessage = combo >= 3
       ? "COMBO x" + combo + "! +" + (10 + comboBonus) + " POINTS"
