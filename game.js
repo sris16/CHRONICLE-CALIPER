@@ -296,12 +296,45 @@ if (piece) {
     ctx.fillText("Adjust the Caliper", 450, 485);
   }
 }
- 
-  // Current piece
-  if (piece) {
-    ctx.fillStyle = "#d99a52";
-    ctx.fillRect(330, 320, piece.width * 2, 30);
-  }
+
+ // PHASE 07 - ANCIENT MANUSCRIPT PIECE
+
+if (piece) {
+  const pieceGradient = ctx.createLinearGradient(
+    330, 320, 330, 350
+  );
+
+  pieceGradient.addColorStop(0, "#f5d88b");
+  pieceGradient.addColorStop(0.5, "#d99a52");
+  pieceGradient.addColorStop(1, "#9b642e");
+
+  // Piece shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+  ctx.fillRect(334, 324, piece.width * 2, 30);
+
+  // Main piece
+  ctx.fillStyle = pieceGradient;
+  ctx.fillRect(330, 320, piece.width * 2, 30);
+
+  // Piece border
+  ctx.strokeStyle = "#70451e";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(330, 320, piece.width * 2, 30);
+
+  // Decorative markings
+  ctx.strokeStyle = "#fff0a6";
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.moveTo(340, 325);
+  ctx.lineTo(340, 345);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(350, 325);
+  ctx.lineTo(350, 345);
+  ctx.stroke();
+}
 
   // Instructions
   ctx.fillStyle = "#f5d88b";
