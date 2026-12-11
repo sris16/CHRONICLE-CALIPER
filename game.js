@@ -17,6 +17,12 @@ ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
 
 const mainButton = document.getElementById("main-button");
+
+// PHASE 17 - LEVEL 2 BUTTON
+document.getElementById("level2-button").addEventListener("click", () => {
+  startLevel(2);
+});
+
 const screen = document.getElementById("screen");
 const title = document.getElementById("panel-title");
 const message = document.getElementById("panel-copy");
@@ -61,7 +67,11 @@ const level2Pieces = [
   { target: 35, width: 35, lane: 0 },
   { target: 75, width: 75, lane: 1 },
   { target: 45, width: 45, lane: 0 },
-  { target: 60, width: 60, lane: 1 }
+  { target: 60, width: 60, lane: 1 },
+  { target: 30, width: 30, lane: 1 },
+  { target: 80, width: 80, lane: 0 },
+  { target: 50, width: 50, lane: 1 },
+  { target: 70, width: 70, lane: 0 }
 ];
 
 let pieces = level1Pieces;
