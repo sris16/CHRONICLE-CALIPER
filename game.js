@@ -92,15 +92,47 @@ function startLevel(selectedLevel) {
 function drawGame() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Background
-  ctx.fillStyle = "#171526";
+ // PHASE 03 - ANCIENT WORKSHOP ENVIRONMENT
+
+  // Main parchment background
+  const background = ctx.createLinearGradient(
+    0, 0, canvas.width, canvas.height
+  );
+
+  background.addColorStop(0, "#ead8ae");
+  background.addColorStop(0.5, "#d9bd88");
+  background.addColorStop(1, "#b9915c");
+
+  ctx.fillStyle = background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Decorative background
-  ctx.fillStyle = "#29233b";
-  for (let i = 0; i < 20; i++) {
-    ctx.fillRect(i * 50, 0, 1, canvas.height);
+  // Decorative workshop grid
+  ctx.strokeStyle = "rgba(91, 65, 35, 0.15)";
+  ctx.lineWidth = 1;
+
+  for (let x = 0; x < canvas.width; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvas.height);
+    ctx.stroke();
   }
+
+  for (let y = 0; y < canvas.height; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
+  }
+
+  // Outer decorative border
+  ctx.strokeStyle = "#8b5a24";
+  ctx.lineWidth = 8;
+  ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+
+  // Inner decorative border
+  ctx.strokeStyle = "#b77b32";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
 
   // Title
   ctx.fillStyle = "#f5d88b";
