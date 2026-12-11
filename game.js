@@ -175,7 +175,7 @@ ctx.fillText("Time: " + timeLeft + "s", 30, 145);
 if (timeLeft <= 10) {
   ctx.fillStyle = "#b22222";
   ctx.font = "bold 15px Arial";
-  ctx.fillText("HURRY UP!", 30, 200);
+  ctx.fillText("HURRY UP!", 30, 230);
 }
 
 
@@ -451,16 +451,21 @@ function sortPiece() {
 
     jawPosition = 50;
 
+ } else {
+
+  score = Math.max(0, score - 2);
+
+  combo = 0;
+  comboBonus = 0;
+
+  if (!correctWidth) {
+    sortMessage = "WRONG MEASUREMENT! -2 POINTS";
   } else {
-
-    score = Math.max(0, score - 2);
-
-    combo = 0;
-    comboBonus = 0;
-
-    sortMessage = "INCORRECT! -2 POINTS";
-    sortMessageColor = "#a32929";
+    sortMessage = "WRONG LANE! -2 POINTS";
   }
+
+  sortMessageColor = "#a32929";
+}
 
   drawGame();
 }
