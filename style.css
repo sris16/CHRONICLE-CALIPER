@@ -114,9 +114,37 @@ canvas {
 }
 
 .panel p:not(.eyebrow) {
-  color: #d8c7a6;
+  color: #3c2d1e;
   line-height: 1.6;
   font-size: 14px;
+}
+
+.panel .eyebrow {
+  color: #7b4c1c;
+}
+
+.panel-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.panel-actions button.hidden {
+  display: none;
+}
+
+.panel button.secondary-button {
+  background: transparent;
+  color: #5e391b;
+  border: 2px solid #8b5a24;
+  box-shadow: none;
+}
+
+.panel button.secondary-button:hover {
+  background: rgba(139, 90, 36, 0.14);
+  color: #3c220e;
 }
 
 button {
@@ -138,7 +166,7 @@ button:hover {
 
 .small-note {
   font-size: 11px !important;
-  color: #bda780 !important;
+  color: #5e4931 !important;
   margin: 18px 0 0 !important;
 }
 
@@ -243,16 +271,16 @@ footer {
 }
 
 .panel button {
-  padding: 13px 30px;
-  margin-top: 20px;
+  padding: 13px 26px;
+  margin-top: 0;
   border: 2px solid #8b5a24;
   border-radius: 8px;
   background: #8b5a24;
   color: #fff4d8;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: bold;
   cursor: pointer;
-  transition: 0.3s;
+  transition: 0.2s;
 }
 
 .panel button:hover {
