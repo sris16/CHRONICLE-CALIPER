@@ -223,3 +223,44 @@ footer {
     padding: 20px 15px;
   }
 }
+/* PHASE 02 - MAIN MENU DESIGN */
+
+.panel {
+  max-width: 520px;
+  padding: 35px;
+  text-align: center;
+  border: 2px solid #b77b32;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #f4e5c4, #dfc18d);
+  box-shadow: 0 15px 40px #0008;
+}
+
+.panel h2 {
+  color: #292016;
+  font-family: "Cinzel", serif;
+  font-size: 32px;
+  margin: 15px 0;
+}
+
+.panel button {
+  padding: 13px 30px;
+  margin-top: 20px;
+  border: 2px solid #8b5a24;
+  border-radius: 8px;
+  background: #8b5a24;
+  color: #fff4d8;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.panel button:hover {
+  background: #5e391b;
+  transform: scale(1.05);
+}
+
+.small-note {
+  margin-top: 20px;
+  line-height: 1.7;
+}
