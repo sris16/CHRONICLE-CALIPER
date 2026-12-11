@@ -203,19 +203,42 @@ ctx.beginPath();
 ctx.arc(705, 385, 5, 0, Math.PI * 2);
 ctx.fill();
 
-  // Lane display
-  if (level === 2) {
-    ctx.fillStyle = "#f5d88b";
-    ctx.font = "16px Arial";
-    ctx.fillText("Lane: " + (lane + 1), 350, 195);
+ // PHASE 09 - IMPROVED LANE SYSTEM
 
-    ctx.save();
-    ctx.translate(650, 170);
-    ctx.rotate(mirrorAngle);
-    ctx.fillStyle = "#9bd9e8";
-    ctx.fillRect(-45, -5, 90, 10);
-    ctx.restore();
-  }
+if (level === 2) {
+
+  // Lane 1 background
+  ctx.fillStyle = lane === 0 ? "#b77b32" : "#5b4936";
+  ctx.fillRect(270, 175, 130, 35);
+
+  // Lane 2 background
+  ctx.fillStyle = lane === 1 ? "#b77b32" : "#5b4936";
+  ctx.fillRect(420, 175, 130, 35);
+
+  // Lane borders
+  ctx.strokeStyle = "#f5d88b";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(270, 175, 130, 35);
+  ctx.strokeRect(420, 175, 130, 35);
+
+  // Lane labels
+  ctx.fillStyle = "#fff4d8";
+  ctx.font = "bold 16px Arial";
+  ctx.textAlign = "center";
+
+  ctx.fillText("LANE 1", 335, 198);
+  ctx.fillText("LANE 2", 485, 198);
+
+  // Mirror display
+  ctx.save();
+  ctx.translate(650, 170);
+  ctx.rotate(mirrorAngle);
+
+  ctx.fillStyle = "#9bd9e8";
+  ctx.fillRect(-45, -5, 90, 10);
+
+  ctx.restore();
+} 
 
  // PHASE 05 - ANTIQUE BRASS CALIPER
 
