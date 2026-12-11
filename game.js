@@ -442,25 +442,39 @@ function endLevel(won) {
   }
 }
 
+// PHASE 10 - IMPROVED GAME CONTROLS
+
 document.addEventListener("keydown", (event) => {
   if (!gameRunning) return;
 
   const key = event.key.toLowerCase();
 
+  // Prevent arrow keys and space from scrolling the page
+  if (
+    key === "arrowleft" ||
+    key === "arrowright" ||
+    key === " "
+  ) {
+    event.preventDefault();
+  }
+
+  // Decrease measurement
   if (key === "arrowleft" || key === "a") {
     jawPosition = Math.max(10, jawPosition - 1);
   }
 
+  // Increase measurement
   if (key === "arrowright" || key === "d") {
     jawPosition = Math.min(100, jawPosition + 1);
   }
 
+  // Sort piece
   if (key === " ") {
-    event.preventDefault();
     sortPiece();
     return;
   }
 
+  // Level 2 controls
   if (level === 2) {
     if (key === "w") lane = 0;
     if (key === "s") lane = 1;
