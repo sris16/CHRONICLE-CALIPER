@@ -202,7 +202,7 @@ ctx.fill();
 ctx.beginPath();
 ctx.arc(705, 385, 5, 0, Math.PI * 2);
 ctx.fill();
- 
+
   // Lane display
   if (level === 2) {
     ctx.fillStyle = "#f5d88b";
@@ -217,16 +217,54 @@ ctx.fill();
     ctx.restore();
   }
 
-  // Caliper body
-  ctx.fillStyle = "#a9b4c0";
-  ctx.fillRect(300, 285, 300, 15);
+ // PHASE 05 - ANTIQUE BRASS CALIPER
 
-  // Left jaw
-  ctx.fillStyle = "#d6e0e8";
-  ctx.fillRect(300, 270, 15, 80);
+// Main caliper body
+const brassGradient = ctx.createLinearGradient(
+  300, 285, 300, 300
+);
 
-  // Right jaw
-  ctx.fillRect(300 + jawPosition * 3, 270, 15, 80);
+brassGradient.addColorStop(0, "#fff0a6");
+brassGradient.addColorStop(0.5, "#c28a35");
+brassGradient.addColorStop(1, "#80501d");
+
+ctx.fillStyle = brassGradient;
+ctx.fillRect(300, 285, 300, 15);
+
+// Caliper body outline
+ctx.strokeStyle = "#5e391b";
+ctx.lineWidth = 2;
+ctx.strokeRect(300, 285, 300, 15);
+
+// Measurement scale markings
+ctx.strokeStyle = "#fff0a6";
+ctx.lineWidth = 1;
+
+for (let i = 0; i <= 30; i++) {
+  const x = 300 + i * 10;
+
+  ctx.beginPath();
+  ctx.moveTo(x, 285);
+  ctx.lineTo(x, i % 5 === 0 ? 275 : 280);
+  ctx.stroke();
+}
+
+// Left jaw
+ctx.fillStyle = "#d9b66f";
+ctx.fillRect(300, 270, 15, 80);
+
+ctx.strokeStyle = "#70451e";
+ctx.strokeRect(300, 270, 15, 80);
+
+// Right jaw
+const rightJawX = 300 + jawPosition * 3;
+
+ctx.fillStyle = "#d9b66f";
+ctx.fillRect(rightJawX, 270, 15, 80);
+
+ctx.strokeStyle = "#70451e";
+ctx.strokeRect(rightJawX, 270, 15, 80);
+
 
   // Measurement label
   ctx.fillStyle = "white";
