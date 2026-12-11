@@ -578,6 +578,10 @@ if (score > highScore) {
 
     if (currentPiece >= pieces.length) {
       drawGame();
+      // PHASE 29 - LEVEL COMPLETION CELEBRATION
+       sortMessage = "LEVEL COMPLETED!";
+      sortMessageColor = "#176b36";
+      flashEffect = 1;
       endLevel(true);
       return;
     }
