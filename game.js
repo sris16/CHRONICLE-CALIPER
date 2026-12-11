@@ -158,14 +158,51 @@ function drawGame() {
     ctx.fillText("Piece: " + (currentPiece + 1) + "/" + pieces.length, 620, 115);
   }
 
-  // Work area
-  ctx.fillStyle = "#5b4936";
-  ctx.fillRect(180, 220, 540, 180);
+// PHASE 04 - ANCIENT WORKSHOP TABLE
 
-  ctx.strokeStyle = "#e4bd75";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(180, 220, 540, 180);
+// Main wooden table
+const tableGradient = ctx.createLinearGradient(180, 220, 180, 400);
+tableGradient.addColorStop(0, "#8b5a2b");
+tableGradient.addColorStop(1, "#4a2d1b");
 
+ctx.fillStyle = tableGradient;
+ctx.fillRect(180, 220, 540, 180);
+
+// Table border
+ctx.strokeStyle = "#e4bd75";
+ctx.lineWidth = 5;
+ctx.strokeRect(180, 220, 540, 180);
+
+// Wooden table lines
+ctx.strokeStyle = "rgba(240, 195, 120, 0.35)";
+ctx.lineWidth = 2;
+
+for (let y = 245; y < 400; y += 35) {
+  ctx.beginPath();
+  ctx.moveTo(190, y);
+  ctx.lineTo(710, y);
+  ctx.stroke();
+}
+
+// Decorative corner circles
+ctx.fillStyle = "#f5d88b";
+
+ctx.beginPath();
+ctx.arc(195, 235, 5, 0, Math.PI * 2);
+ctx.fill();
+
+ctx.beginPath();
+ctx.arc(705, 235, 5, 0, Math.PI * 2);
+ctx.fill();
+
+ctx.beginPath();
+ctx.arc(195, 385, 5, 0, Math.PI * 2);
+ctx.fill();
+
+ctx.beginPath();
+ctx.arc(705, 385, 5, 0, Math.PI * 2);
+ctx.fill();
+ 
   // Lane display
   if (level === 2) {
     ctx.fillStyle = "#f5d88b";
