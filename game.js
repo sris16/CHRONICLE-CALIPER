@@ -560,6 +560,12 @@ sortMessageColor = "#176b36";
 document.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
 
+  // PHASE 22 - RESTART LEVEL
+if (key === "r" && gameRunning) {
+  startLevel(level);
+  return;
+}
+
   // PHASE 21 - PAUSE AND RESUME
   if (key === "p" && gameRunning) {
     isPaused = !isPaused;
