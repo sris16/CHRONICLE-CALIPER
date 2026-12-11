@@ -354,20 +354,20 @@ function sortPiece() {
   if (!gameRunning) return;
 
   const piece = pieces[currentPiece];
-
   if (!piece) return;
 
   const correctWidth = Math.abs(jawPosition - piece.target) <= 3;
-  const correctLane =
-    level === 1 || lane === piece.lane;
+  const correctLane = level === 1 || lane === piece.lane;
 
   if (correctWidth && correctLane) {
     score += 10;
+    sortMessage = "CORRECT! +10 POINTS";
+    sortMessageColor = "#176b36";
+
     currentPiece++;
 
-    console.log("Progress:", currentPiece, "/", pieces.length);
-
     if (currentPiece >= pieces.length) {
+      drawGame();
       endLevel(true);
       return;
     }
@@ -375,10 +375,21 @@ function sortPiece() {
     jawPosition = 50;
   } else {
     score = Math.max(0, score - 2);
+
+    if (!correctWidth) {
+      sortMessage = "INCORRECT WIDTH! -2 POINTS";
+    } else {
+      sortMessage = "WRONG LANE! -2 POINTS";
+    }
+
+    sortMessageColor = "#a32929";
   }
 
+ 
   drawGame();
 }
+let sortMessage ="";
+let sortMessageColor ="#176b36";
 
 function endLevel(won) {
   gameRunning = false;
