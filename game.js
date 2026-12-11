@@ -23,7 +23,7 @@ const message = document.getElementById("panel-copy");
 
 let level = 1;
 let score = 0;
-let timeLeft = 45;
+let timeLeft = 90;
 let timer = null;
 let gameRunning = false;
 let jawPosition = 50;
@@ -46,7 +46,11 @@ const level1Pieces = [
   { target: 60, width: 60 },
   { target: 35, width: 35 },
   { target: 70, width: 70 },
-  { target: 50, width: 50 }
+  { target: 50, width: 50 },
+  { target: 25, width: 25 },
+  { target: 80, width: 80 },
+  { target: 40, width: 40 },
+  { target: 65, width: 65 }
 ];
 
 const level2Pieces = [
@@ -77,7 +81,7 @@ function startLevel(selectedLevel) {
   lane = 0;
   mirrorAngle = 0;
   jawPosition = 50;
-  timeLeft = level === 1 ? 45 : 60;
+  timeLeft = level === 1 ? 90 : 120;
   pieces = level === 1 ? level1Pieces : level2Pieces;
   
   // PHASE 15 - LEVEL 1 TUTORIAL
@@ -201,6 +205,16 @@ ctx.fillStyle = "#8b5a24";
 ctx.font = "bold 18px Georgia";
 ctx.textAlign = "left";
 ctx.fillText("Combo: x" + combo, 30, 200);
+
+
+// PHASE 16 - CHALLENGE WARNING
+if (level === 1 && pieces.length - currentPiece <= 3) {
+  ctx.fillStyle = "#a32929";
+  ctx.font = "bold 18px Georgia";
+  ctx.textAlign = "center";
+  ctx.fillText("FINAL CHALLENGE!", 450, 250);
+
+}
 
 
   // Target information
