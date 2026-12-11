@@ -266,12 +266,37 @@ ctx.strokeStyle = "#70451e";
 ctx.strokeRect(rightJawX, 270, 15, 80);
 
 
-  // Measurement label
-  ctx.fillStyle = "white";
-  ctx.font = "16px Arial";
-  ctx.textAlign = "center";
-  ctx.fillText("Measurement: " + jawPosition, 450, 445);
+// PHASE 06 - MEASUREMENT DISPLAY
 
+// Measurement panel
+ctx.fillStyle = "#ead8ae";
+ctx.fillRect(300, 415, 300, 48);
+
+ctx.strokeStyle = "#8b5a24";
+ctx.lineWidth = 3;
+ctx.strokeRect(300, 415, 300, 48);
+
+// Measurement value
+ctx.fillStyle = "#292016";
+ctx.font = "bold 20px Georgia";
+ctx.textAlign = "center";
+ctx.fillText("Measurement: " + jawPosition, 450, 445);
+
+// Measurement accuracy
+if (piece) {
+  const difference = Math.abs(jawPosition - piece.target);
+
+  ctx.font = "15px Arial";
+
+  if (difference <= 3) {
+    ctx.fillStyle = "#176b36";
+    ctx.fillText("Accurate Measurement!", 450, 485);
+  } else {
+    ctx.fillStyle = "#8b2929";
+    ctx.fillText("Adjust the Caliper", 450, 485);
+  }
+}
+ 
   // Current piece
   if (piece) {
     ctx.fillStyle = "#d99a52";
