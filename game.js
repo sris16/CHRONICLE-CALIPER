@@ -155,7 +155,25 @@ ctx.fillText("Score: " + score, 30, 115);
 
 ctx.fillStyle = "#fff4d8";
 ctx.font = "16px Arial";
-ctx.fillText("Time: " + timeLeft, 30, 145);
+// PHASE 12 - COUNTDOWN TIMER
+
+ctx.font = "bold 18px Arial";
+ctx.textAlign = "left";
+
+if (timeLeft > 10) {
+  ctx.fillStyle = "#176b36";
+} else {
+  ctx.fillStyle = "#b22222";
+}
+
+ctx.fillText("Time: " + timeLeft + "s", 30, 145);
+
+if (timeLeft <= 10) {
+  ctx.fillStyle = "#b22222";
+  ctx.font = "bold 15px Arial";
+  ctx.fillText("HURRY UP!", 30, 200);
+}
+
 
 ctx.fillText(
   "Completed: " + currentPiece + "/" + pieces.length,
