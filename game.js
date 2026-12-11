@@ -35,6 +35,11 @@ let mirrorAngle = 0;
 let combo = 0;
 let comboBonus = 0;
 
+// ADD THESE TWO LINES 
+let sortMessage = "";
+let sortMessageColor = "#176b36";
+let tutorialMessage = "";
+
 const level1Pieces = [
   { target: 30, width: 30 },
   { target: 45, width: 45 },
@@ -74,6 +79,13 @@ function startLevel(selectedLevel) {
   jawPosition = 50;
   timeLeft = level === 1 ? 45 : 60;
   pieces = level === 1 ? level1Pieces : level2Pieces;
+  
+  // PHASE 15 - LEVEL 1 TUTORIAL
+if (level === 1) {
+  tutorialMessage = "Adjust measurement using A/D";
+} else {
+  tutorialMessage = "Use W/S to change lanes";
+}
 
   gameRunning = true;
  screen.classList.add("hidden");
@@ -401,6 +413,13 @@ if (piece) {
   ctx.lineTo(350, 345);
   ctx.stroke();
 }
+
+// PHASE 15 - TUTORIAL MESSAGE
+ctx.fillStyle = "#176b36";
+ctx.font = "bold 16px Arial";
+ctx.textAlign = "center";
+
+ctx.fillText(sortMessage, 450, 570);
 
   // Instructions
   ctx.fillStyle = "#f5d88b";
