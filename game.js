@@ -144,9 +144,24 @@ function drawGame() {
   ctx.font = "18px Arial";
   ctx.fillStyle = "white";
   ctx.textAlign = "left";
-  ctx.fillText("Level: " + level, 30, 85);
-  ctx.fillText("Score: " + score, 30, 115);
-  ctx.fillText("Time: " + timeLeft, 30, 145);
+ // PHASE 11 - IMPROVED SCORING HUD
+
+ctx.fillStyle = "#fff4d8";
+ctx.font = "bold 18px Georgia";
+ctx.fillText("Level: " + level, 30, 85);
+
+ctx.fillStyle = "#176b36";
+ctx.fillText("Score: " + score, 30, 115);
+
+ctx.fillStyle = "#fff4d8";
+ctx.font = "16px Arial";
+ctx.fillText("Time: " + timeLeft, 30, 145);
+
+ctx.fillText(
+  "Completed: " + currentPiece + "/" + pieces.length,
+  30,
+  175
+);
 
   // Target information
   const piece = pieces[currentPiece];
