@@ -524,6 +524,11 @@ function endLevel(won) {
   clearInterval(timer);
 
   if (won && level === 1) {
+
+    // PHASE 20 - LEVEL COMPLETION CELEBRATION
+sortMessage = "LEVEL COMPLETED! CONGRATULATIONS!";
+sortMessageColor = "#176b36";
+
     showPanel(
       "LEVEL 1 COMPLETE!",
       "Well done! You scored " + score + " points.",
