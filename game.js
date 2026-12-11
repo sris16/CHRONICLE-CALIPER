@@ -494,7 +494,7 @@ function sortPiece() {
 
     jawPosition = 50;
 
- } else {
+} else {
 
   score = Math.max(0, score - 2);
 
@@ -504,15 +504,14 @@ function sortPiece() {
   if (!correctWidth) {
     sortMessage = "WRONG MEASUREMENT! -2 POINTS";
   } else {
-    sortMessage = "WRONG LANE! -2 POINTS";
+    sortMessage = "WRONG LANE! CHANGE LANE!";
   }
 
   sortMessageColor = "#a32929";
 }
 
-  drawGame();
+drawGame();
 }
-
 function endLevel(won) {
   gameRunning = false;
   clearInterval(timer);
