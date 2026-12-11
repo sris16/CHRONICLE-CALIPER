@@ -41,6 +41,9 @@ let mirrorAngle = 0;
 let combo = 0;
 let comboBonus = 0;
 
+// PHASE 21 - PAUSE SYSTEM 
+let isPaused = false;
+
 // ADD THESE TWO LINES 
 let sortMessage = "";
 let sortMessageColor = "#176b36";
@@ -102,10 +105,11 @@ if (level === 1) {
 }
 
   gameRunning = true;
- screen.classList.add("hidden");
+  isPaused = false;
+  screen.classList.add("hidden");
   clearInterval(timer);
   timer = setInterval(() => {
-    if (!gameRunning) return;
+    if (!gameRunning || isPaused) return;
 
     timeLeft--; 
 
@@ -553,13 +557,22 @@ sortMessageColor = "#176b36";
 }
 
 // PHASE 10 - IMPROVED GAME CONTROLS
-
 document.addEventListener("keydown", (event) => {
-  if (!gameRunning) return;
-
   const key = event.key.toLowerCase();
 
-  // Prevent arrow keys and space from scrolling the page
+  // PHASE 21 - PAUSE AND RESUME
+  if (key === "p" && gameRunning) {
+    isPaused = !isPaused;
+
+    sortMessage = isPaused ? "GAME PAUSED" : "GAME RESUMED";
+
+    drawGame();
+    return;
+  }
+
+  if (!gameRunning || isPaused) return;
+
+  // Prevent page scrolling
   if (
     key === "arrowleft" ||
     key === "arrowright" ||
