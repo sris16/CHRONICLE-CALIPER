@@ -408,6 +408,7 @@ h1 {
 
 .part-check {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
@@ -416,7 +417,8 @@ h1 {
   border-top: 1px solid #b99d71;
 }
 
-.part-width-entry label {
+.part-width-entry label,
+.tolerance-entry label {
   display: block;
   margin-bottom: 0.45rem;
   color: #49311f;
@@ -432,7 +434,8 @@ h1 {
   font-family: "Courier New", monospace;
 }
 
-#part-width-control {
+#part-width-control,
+#tolerance-control {
   width: 7rem;
   padding: 0.45rem 0.55rem;
   border: 1px solid #98734e;
@@ -443,12 +446,14 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
-#part-width-control:focus-visible {
+#part-width-control:focus-visible,
+#tolerance-control:focus-visible {
   outline: 2px solid #805231;
   outline-offset: 2px;
 }
 
-.part-width-entry p {
+.part-width-entry p,
+.tolerance-entry p {
   margin: 0.4rem 0 0;
   color: #795c3e;
   font-size: 0.75rem;
@@ -487,6 +492,12 @@ h1 {
   margin: 0.25rem 0 0;
   color: #795c3e;
   font-family: "Courier New", monospace;
+  font-size: 0.8rem;
+}
+
+.tolerance-line {
+  margin: 0.25rem 0 0;
+  color: #795c3e;
   font-size: 0.8rem;
 }
 

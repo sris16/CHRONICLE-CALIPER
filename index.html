@@ -108,10 +108,34 @@
                 </div>
                 <p id="part-width-hint">Enter the part's specified width to compare it.</p>
               </div>
+              <div class="tolerance-entry">
+                <label for="tolerance-control">Tolerance ±</label>
+                <div class="part-width-input">
+                  <input
+                    id="tolerance-control"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    value="0.1"
+                    inputmode="decimal"
+                    required
+                    aria-describedby="tolerance-hint"
+                  />
+                  <span>mm</span>
+                </div>
+                <p id="tolerance-hint">Range limits are inclusive.</p>
+              </div>
               <div class="comparison-result">
                 <span class="comparison-label">Comparison</span>
                 <p id="comparison-status" data-state="narrow" aria-live="polite">
                   Jaws are 32.5 mm too narrow
+                </p>
+                <p class="tolerance-line">
+                  Acceptable range:
+                  <output id="accepted-range" for="part-width-control tolerance-control">
+                    32.4–32.6 mm
+                  </output>
                 </p>
                 <p class="difference-line">
                   Difference:
