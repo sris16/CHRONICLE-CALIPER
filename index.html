@@ -115,6 +115,10 @@
                   </button>
                 </div>
               </div>
+              <p class="lesson-progress">
+                Practice samples sorted correctly:
+                <output id="lesson-completed-count" aria-live="polite">0</output> of 3
+              </p>
               <p class="lesson-status" id="lesson-status" role="status">
                 Sample 1 selected: set the jaws to 32.5 mm, then sort.
               </p>
@@ -266,5 +270,27 @@
         </section>
       </section>
     </main>
+
+    <dialog
+      class="level-completion"
+      id="level-completion"
+      aria-labelledby="completion-title"
+      aria-describedby="completion-description"
+    >
+      <div class="completion-ornament" aria-hidden="true">CHRONICLE · CALIPER</div>
+      <span class="completion-seal" aria-hidden="true">I</span>
+      <p class="tutorial-level">Level 1 · Training room</p>
+      <h2 id="completion-title">Caliper fundamentals complete</h2>
+      <p id="completion-description">
+        All three practice samples were measured and sorted into the aligned tray.
+      </p>
+      <p class="completion-score">
+        Score total: <output id="completion-score">0</output> pts
+      </p>
+      <div class="completion-actions">
+        <button id="continue-free-play" type="button">Continue to free play</button>
+        <button id="restart-level" type="button">Replay Level 1</button>
+      </div>
+    </dialog>
   </body>
 </html>

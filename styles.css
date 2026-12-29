@@ -406,6 +406,12 @@ h1 {
   font-weight: 700;
 }
 
+.lesson-part-button.is-complete::after {
+  color: #4c652d;
+  content: " · sorted";
+  font-size: 0.65rem;
+}
+
 .lesson-part-button:hover {
   background: #e5d2aa;
 }
@@ -417,6 +423,109 @@ h1 {
 
 .lesson-status {
   margin-top: 0.7rem;
+}
+
+.lesson-progress {
+  margin: 0.55rem 0 0;
+  color: #49311f;
+  font-size: 0.75rem;
+}
+
+#lesson-completed-count {
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+}
+
+.level-completion {
+  width: min(34rem, calc(100% - 2rem));
+  max-width: none;
+  padding: clamp(1.5rem, 5vw, 2.75rem);
+  border: 4px double #795735;
+  background:
+    repeating-linear-gradient(8deg, rgb(95 67 38 / 3%) 0 1px, transparent 1px 5px),
+    radial-gradient(ellipse at 50% 0, #fff9e5, transparent 72%),
+    #f1e3c1;
+  color: #38291f;
+  box-shadow: 0 1.25rem 4rem rgb(25 16 9 / 40%), inset 0 0 0 5px rgb(121 87 53 / 10%);
+  text-align: center;
+}
+
+.level-completion::backdrop {
+  background: rgb(35 24 15 / 72%);
+}
+
+.completion-ornament {
+  color: #795c3e;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.completion-seal {
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin: 1rem auto;
+  place-items: center;
+  border: 3px double #8a663c;
+  border-radius: 50%;
+  color: #69492c;
+  font-family: "Times New Roman", serif;
+  font-size: 1.5rem;
+}
+
+.level-completion h2 {
+  margin: 0.4rem 0 0.75rem;
+  color: #49311f;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+}
+
+.level-completion > p:not(.tutorial-level) {
+  color: #795c3e;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.level-completion .tutorial-level {
+  margin: 0;
+}
+
+.completion-score {
+  font-weight: 700;
+}
+
+#completion-score {
+  color: #49311f;
+  font-family: "Courier New", monospace;
+}
+
+.completion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+
+.completion-actions button {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #795735;
+  border-radius: 0;
+  background: #ead8b2;
+  color: #49311f;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.completion-actions button:hover {
+  background: #dfc497;
+}
+
+.completion-actions button:focus-visible {
+  outline: 2px solid #805231;
+  outline-offset: 3px;
 }
 
 .caliper-stage {

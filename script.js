@@ -8,6 +8,11 @@ const generatePartButton = document.getElementById("generate-part");
 const lessonStatus = document.getElementById("lesson-status");
 const lessonPartButtons = [...document.querySelectorAll(".lesson-part-button")];
 const lessonSteps = [...document.querySelectorAll(".tutorial-step")];
+const lessonCompletedCount = document.getElementById("lesson-completed-count");
+const levelCompletionDialog = document.getElementById("level-completion");
+const completionScore = document.getElementById("completion-score");
+const continueFreePlayButton = document.getElementById("continue-free-play");
+const restartLevelButton = document.getElementById("restart-level");
 const measuredPart = document.getElementById("measured-part");
 const partKind = document.getElementById("part-kind");
 const leftJaw = document.querySelector(".caliper-jaw-left");
@@ -42,6 +47,11 @@ if (
   lessonPartButtons.some((button) => !(button instanceof HTMLButtonElement)) ||
   lessonSteps.length !== 3 ||
   lessonSteps.some((step) => !(step instanceof HTMLElement)) ||
+  !(lessonCompletedCount instanceof HTMLOutputElement) ||
+  !(levelCompletionDialog instanceof HTMLDialogElement) ||
+  !(completionScore instanceof HTMLOutputElement) ||
+  !(continueFreePlayButton instanceof HTMLButtonElement) ||
+  !(restartLevelButton instanceof HTMLButtonElement) ||
   !(measuredPart instanceof HTMLElement) ||
   !(partKind instanceof HTMLElement) ||
   !(leftJaw instanceof HTMLElement) ||
@@ -94,6 +104,8 @@ let pressureTimer = null;
 let activeLessonPartIndex = 0;
 let lessonSorted = false;
 let lessonRetryCategory = null;
+let levelCompletionShown = false;
+const completedLessonParts = new Set();
 
 function updatePressure() {
   if (pressureStartedAt === null) {
@@ -247,6 +259,20 @@ function updateLessonInstructions() {
   }
 }
 
+function updateLessonCompletionProgress() {
+  lessonCompletedCount.value = String(completedLessonParts.size);
+  lessonPartButtons.forEach((button, index) => {
+    const lessonPart = levelOneParts[index];
+    const isComplete = completedLessonParts.has(index);
+    button.classList.toggle("is-complete", isComplete);
+    button.setAttribute(
+      "aria-label",
+      `${lessonPart.label}, ${lessonPart.width.toFixed(1)} millimeters` +
+        (isComplete ? ", sorted correctly" : ""),
+    );
+  });
+}
+
 function returnToFreePlay() {
   activeLessonPartIndex = null;
   lessonSorted = false;
@@ -254,6 +280,44 @@ function returnToFreePlay() {
   lessonPartButtons.forEach((button) => button.setAttribute("aria-pressed", "false"));
   lessonStatus.textContent = "Custom-width sample loaded. Choose a fixed sample to return to Level 1.";
   updateLessonInstructions();
+}
+
+function showLevelCompletion() {
+  if (
+    levelCompletionShown ||
+    levelCompletionDialog.open ||
+    completedLessonParts.size !== levelOneParts.length
+  ) {
+    return;
+  }
+
+  completionScore.value = String(playerScore);
+  levelCompletionDialog.showModal();
+  levelCompletionShown = true;
+}
+
+function continueToFreePlay() {
+  levelCompletionDialog.close();
+  activeLessonPartIndex = null;
+  lessonSorted = false;
+  lessonRetryCategory = null;
+  lessonPartButtons.forEach((button) => button.setAttribute("aria-pressed", "false"));
+  lessonStatus.textContent =
+    "Level 1 complete. Generate a random part for free play or choose a sample to practice again.";
+  updateLessonInstructions();
+  generatePartButton.focus();
+}
+
+function restartLevel() {
+  levelCompletionDialog.close();
+  completedLessonParts.clear();
+  levelCompletionShown = false;
+  updateLessonCompletionProgress();
+  activeLessonPartIndex = null;
+  measurementControl.value = minimumMeasurement.toFixed(1);
+  updateMeasurement();
+  loadLessonPart(0);
+  measurementControl.focus();
 }
 
 function updatePartWidth() {
@@ -464,6 +528,11 @@ function sortPart() {
     lessonSorted = category === "aligned";
     lessonRetryCategory = lessonSorted ? null : category;
     updateLessonInstructions();
+    if (lessonSorted) {
+      completedLessonParts.add(activeLessonPartIndex);
+      updateLessonCompletionProgress();
+      showLevelCompletion();
+    }
   }
 
   animatePartToBin(targetBin);
@@ -607,6 +676,8 @@ lessonPartButtons.forEach((button) => {
   });
 });
 sortPartButton.addEventListener("click", sortPart);
+continueFreePlayButton.addEventListener("click", continueToFreePlay);
+restartLevelButton.addEventListener("click", restartLevel);
 measurementControl.addEventListener("keydown", handleMeasurementKeydown);
 caliperStage.addEventListener("pointerdown", handlePointerDown);
 caliperStage.addEventListener("pointermove", handlePointerMove);
@@ -615,3 +686,4 @@ caliperStage.addEventListener("pointercancel", handlePointerEnd);
 updatePartWidth();
 updateMeasurement();
 updateLessonInstructions();
+updateLessonCompletionProgress();
