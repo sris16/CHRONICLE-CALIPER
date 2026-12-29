@@ -42,7 +42,11 @@
               </div>
             </div>
 
-            <div class="caliper-stage" id="caliper-stage" style="--jaw-position: 0%">
+            <div
+              class="caliper-stage"
+              id="caliper-stage"
+              style="--jaw-left: 50%; --jaw-right: 50%; --jaw-gap: 0%"
+            >
               <div class="caliper-beam" aria-hidden="true">
                 <div class="caliper-ticks"></div>
                 <div class="scale-labels">
@@ -60,15 +64,12 @@
                 </div>
               </div>
               <div class="measured-object" aria-hidden="true"></div>
-              <div class="caliper-jaw caliper-jaw-fixed" aria-hidden="true"></div>
-              <div class="caliper-slider" id="caliper-slider" aria-hidden="true">
-                <span class="caliper-jaw caliper-jaw-moving"></span>
-                <span class="vernier-mark"></span>
-              </div>
+              <div class="caliper-jaw caliper-jaw-left" aria-hidden="true"></div>
+              <div class="caliper-jaw caliper-jaw-right" aria-hidden="true"></div>
             </div>
 
             <div class="measurement-control">
-              <label for="measurement-control">Move the sliding jaw</label>
+              <label for="measurement-control">Set the part width between the jaws</label>
               <div class="range-row">
                 <span aria-hidden="true">0</span>
                 <input
@@ -78,12 +79,12 @@
                   max="100"
                   step="0.1"
                   value="0"
-                  aria-label="Caliper opening in millimeters"
+                  aria-label="Part width between caliper jaws in millimeters"
                   aria-valuetext="0.0 millimeters"
                 />
                 <span aria-hidden="true">100 mm</span>
               </div>
-              <p class="control-hint">Drag the slider or use the arrow keys to adjust the opening.</p>
+              <p class="control-hint">Adjust the slider to move both jaws around the part.</p>
             </div>
           </div>
         </section>

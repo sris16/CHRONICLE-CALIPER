@@ -14,11 +14,15 @@ if (
 
 function updateMeasurement() {
   const measurement = Number(measurementControl.value);
-  const jawTravel = (measurement / Number(measurementControl.max)) * 74;
+  const jawGap = (measurement / Number(measurementControl.max)) * 76;
+  const jawLeft = 50 - jawGap / 2;
+  const jawRight = 50 + jawGap / 2;
 
   measurementReadout.value = measurement.toFixed(1);
   measurementControl.setAttribute("aria-valuetext", `${measurement.toFixed(1)} millimeters`);
-  caliperStage.style.setProperty("--jaw-position", `${jawTravel}%`);
+  caliperStage.style.setProperty("--jaw-left", `${jawLeft}%`);
+  caliperStage.style.setProperty("--jaw-right", `${jawRight}%`);
+  caliperStage.style.setProperty("--jaw-gap", `${jawGap}%`);
 }
 
 measurementControl.addEventListener("input", updateMeasurement);
