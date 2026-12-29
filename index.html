@@ -139,7 +139,8 @@
                 <p>
                   Sort by measurement error: inside tolerance is aligned, near misses are up to twice
                   tolerance, and far misses exceed twice tolerance. Each lane has its own part,
-                  caliper reading, tolerance, and target counts.
+                  caliper reading, tolerance, and target counts. Use its mirror panel to reverse
+                  incoming part direction without changing the sorting targets.
                 </p>
               </div>
               <button id="return-level-one" type="button">Return to Level 1</button>
@@ -158,6 +159,18 @@
                     <h3 class="lane-title"></h3>
                     <p>Measure this stream and sort it without affecting the other lane.</p>
                   </header>
+                  <button
+                    class="mirror-panel"
+                    type="button"
+                    data-lane-mirror
+                    aria-pressed="false"
+                  >
+                    <span class="mirror-panel-arrow" aria-hidden="true">→</span>
+                    <span class="mirror-panel-copy">
+                      <strong>Mirror panel</strong>
+                      <small data-mirror-direction>Incoming: left to right</small>
+                    </span>
+                  </button>
                   <div class="lane-measurement-display">
                     <span>Jaw spacing</span>
                     <output data-lane-readout>0.0</output>

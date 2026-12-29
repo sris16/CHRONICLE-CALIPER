@@ -415,6 +415,82 @@ h1 {
   font-style: italic;
 }
 
+.mirror-panel {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.65rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #756079;
+  background: linear-gradient(110deg, #fff8e9, #e2d3bc 48%, #f6eddc);
+  color: #493b4b;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.mirror-panel:hover {
+  border-color: #493b4b;
+  box-shadow: inset 0 0 0 1px rgb(98 80 95 / 18%);
+}
+
+.mirror-panel:focus-visible {
+  outline: 2px solid #62505f;
+  outline-offset: 2px;
+}
+
+.mirror-panel-arrow {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #b9a9a0;
+  background: rgb(255 255 255 / 45%);
+  color: #62505f;
+  font-size: 1.2rem;
+  transition: transform 180ms ease;
+}
+
+.mirror-panel-copy {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.mirror-panel-copy strong {
+  font-size: 0.72rem;
+}
+
+.mirror-panel-copy small {
+  color: #68566a;
+  font-size: 0.66rem;
+}
+
+.sorting-lane.is-mirrored .mirror-panel {
+  border-color: #493b4b;
+  background: linear-gradient(250deg, #fff8e9, #d4c3ac 48%, #f6eddc);
+  box-shadow: inset 0 0 0 1px rgb(98 80 95 / 18%);
+}
+
+.sorting-lane.is-mirrored .mirror-panel-arrow {
+  transform: rotate(180deg);
+}
+
+.sorting-lane.is-mirrored .lane-caliper-stage::before {
+  right: 0;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirror-panel,
+  .mirror-panel-arrow {
+    transition: none;
+  }
+}
+
 .lane-measurement-display {
   display: flex;
   align-items: baseline;

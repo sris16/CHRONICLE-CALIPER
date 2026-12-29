@@ -543,6 +543,8 @@ function createLevelTwoLane(root, laneLetter) {
   const sortingStatus = root.querySelector("[data-lane-sort-status]");
   const generateButton = root.querySelector("[data-lane-generate]");
   const sortButton = root.querySelector("[data-lane-sort]");
+  const mirrorPanelButton = root.querySelector("[data-lane-mirror]");
+  const mirrorDirectionOutput = root.querySelector("[data-mirror-direction]");
   const targetsArea = root.querySelector("[data-lane-targets]");
   const laneLabelElement = root.querySelector(".lane-label");
   const laneTitleElement = root.querySelector(".lane-title");
@@ -564,6 +566,8 @@ function createLevelTwoLane(root, laneLetter) {
     !(sortingStatus instanceof HTMLElement) ||
     !(generateButton instanceof HTMLButtonElement) ||
     !(sortButton instanceof HTMLButtonElement) ||
+    !(mirrorPanelButton instanceof HTMLButtonElement) ||
+    !(mirrorDirectionOutput instanceof HTMLElement) ||
     !(targetsArea instanceof HTMLElement) ||
     !(laneLabelElement instanceof HTMLElement) ||
     !(laneTitleElement instanceof HTMLElement) ||
@@ -575,6 +579,9 @@ function createLevelTwoLane(root, laneLetter) {
 
   const laneLabel = `Lane ${laneLetter}`;
   const targetLabels = ["Far undersized", "Undersized", "Aligned", "Oversized", "Far oversized"];
+  let isMirrored = false;
+  let partIsTraveling = false;
+
   root.setAttribute("aria-label", `${laneLabel} independent sorting lane`);
   laneLabelElement.textContent = laneLabel;
   laneTitleElement.textContent =
@@ -696,18 +703,37 @@ function createLevelTwoLane(root, laneLetter) {
     return hitsLeftJaw || hitsRightJaw;
   }
 
+  function updateMirrorPanel() {
+    const directionDescription = isMirrored ? "right to left" : "left to right";
+    root.classList.toggle("is-mirrored", isMirrored);
+    mirrorPanelButton.setAttribute("aria-pressed", String(isMirrored));
+    mirrorPanelButton.setAttribute(
+      "aria-label",
+      `${laneLabel} mirror panel is ${isMirrored ? "active" : "inactive"}. ` +
+        `Incoming parts travel ${directionDescription}. Activate to change direction.`,
+    );
+    mirrorDirectionOutput.textContent = `Incoming: ${directionDescription}`;
+  }
+
   function animateArrival() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      partIsTraveling = false;
       sortButton.disabled = false;
       sortingStatus.textContent = `${partName.textContent} is ready in ${laneLabel}.`;
       return;
     }
 
     const travelDistance = stage.clientWidth + part.getBoundingClientRect().width;
+    const travelDirection = isMirrored ? 1 : -1;
+    partIsTraveling = true;
     const animation = part.animate(
       [
-        { transform: `translateX(-${travelDistance}px)`, opacity: 0 },
-        { offset: 0.78, transform: "translateX(-0.75rem)", opacity: 1 },
+        { transform: `translateX(${travelDirection * travelDistance}px)`, opacity: 0 },
+        {
+          offset: 0.78,
+          transform: `translateX(${travelDirection * 0.75}rem)`,
+          opacity: 1,
+        },
         { transform: "translateX(0)", opacity: 1 },
       ],
       {
@@ -719,6 +745,7 @@ function createLevelTwoLane(root, laneLetter) {
     animation.addEventListener(
       "finish",
       () => {
+        partIsTraveling = false;
         sortButton.disabled = false;
         sortingStatus.textContent = `${partName.textContent} is ready in ${laneLabel}.`;
       },
@@ -754,6 +781,16 @@ function createLevelTwoLane(root, laneLetter) {
     updatePartWidth();
     sortingStatus.textContent = `${appearance.label} is traveling through ${laneLabel}.`;
     animateArrival();
+  }
+
+  function toggleMirrorPanel() {
+    isMirrored = !isMirrored;
+    updateMirrorPanel();
+
+    if (partIsTraveling) {
+      part.getAnimations().forEach((animation) => animation.cancel());
+      animateArrival();
+    }
   }
 
   function animateToTarget(targetBin) {
@@ -904,13 +941,17 @@ function createLevelTwoLane(root, laneLetter) {
   toleranceInput.addEventListener("input", updateComparison);
   generateButton.addEventListener("click", generatePart);
   sortButton.addEventListener("click", sortPart);
+  mirrorPanelButton.addEventListener("click", toggleMirrorPanel);
   stage.addEventListener("pointerdown", handlePointerDown);
   stage.addEventListener("pointermove", handlePointerMove);
   stage.addEventListener("pointerup", handlePointerEnd);
   stage.addEventListener("pointercancel", handlePointerEnd);
+  updateMirrorPanel();
 
   return {
     start() {
+      isMirrored = false;
+      updateMirrorPanel();
       measurementInput.value = minimumMeasurement.toFixed(1);
       widthInput.value = "32.5";
       toleranceInput.value = "0.1";
