@@ -63,7 +63,13 @@
                   <span class="scale-label-end" style="left: 100%">100</span>
                 </div>
               </div>
-              <div class="measured-object" aria-hidden="true"></div>
+              <div
+                class="measured-object"
+                id="measured-part"
+                data-material="copper"
+                data-shape="bar"
+                aria-hidden="true"
+              ></div>
               <div class="caliper-jaw caliper-jaw-left" aria-hidden="true"></div>
               <div class="caliper-jaw caliper-jaw-right" aria-hidden="true"></div>
             </div>
@@ -91,7 +97,16 @@
 
             <div class="part-check">
               <div class="part-width-entry">
-                <label for="part-width-control">Incoming part width</label>
+                <div class="part-field-heading">
+                  <label for="part-width-control">Incoming part width</label>
+                  <button
+                    id="generate-part"
+                    type="button"
+                    aria-label="Generate a different incoming part"
+                  >
+                    Generate part
+                  </button>
+                </div>
                 <div class="part-width-input">
                   <input
                     id="part-width-control"
@@ -106,7 +121,8 @@
                   />
                   <span>mm</span>
                 </div>
-                <p id="part-width-hint">Enter the part's specified width to compare it.</p>
+                <p id="part-width-hint">Enter a width or generate a new part.</p>
+                <p class="part-kind" id="part-kind" aria-live="polite">Copper bar</p>
               </div>
               <div class="tolerance-entry">
                 <label for="tolerance-control">Tolerance ±</label>

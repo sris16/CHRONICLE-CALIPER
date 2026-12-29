@@ -4,6 +4,9 @@ const measurementControl = document.getElementById("measurement-control");
 const measurementReadout = document.getElementById("measurement-readout");
 const partWidthControl = document.getElementById("part-width-control");
 const toleranceControl = document.getElementById("tolerance-control");
+const generatePartButton = document.getElementById("generate-part");
+const measuredPart = document.getElementById("measured-part");
+const partKind = document.getElementById("part-kind");
 const comparisonStatus = document.getElementById("comparison-status");
 const acceptedRange = document.getElementById("accepted-range");
 const measurementDifference = document.getElementById("measurement-difference");
@@ -15,6 +18,9 @@ if (
   !(measurementReadout instanceof HTMLOutputElement) ||
   !(partWidthControl instanceof HTMLInputElement) ||
   !(toleranceControl instanceof HTMLInputElement) ||
+  !(generatePartButton instanceof HTMLButtonElement) ||
+  !(measuredPart instanceof HTMLElement) ||
+  !(partKind instanceof HTMLElement) ||
   !(comparisonStatus instanceof HTMLElement) ||
   !(acceptedRange instanceof HTMLOutputElement) ||
   !(measurementDifference instanceof HTMLOutputElement) ||
@@ -26,6 +32,14 @@ if (
 const minimumMeasurement = Number(measurementControl.min);
 const maximumMeasurement = Number(measurementControl.max);
 const measurementStep = Number(measurementControl.step);
+const partAppearances = [
+  { material: "copper", shape: "bar", label: "Copper bar" },
+  { material: "brass", shape: "rod", label: "Brass rod" },
+  { material: "jade", shape: "hexagon", label: "Jade prism" },
+  { material: "rosewood", shape: "bar", label: "Rosewood block" },
+];
+const minimumGeneratedWidthTenths = 50;
+const maximumGeneratedWidthTenths = 950;
 
 function getMeasurementFraction(measurement) {
   return (measurement - minimumMeasurement) / (maximumMeasurement - minimumMeasurement);
@@ -93,6 +107,29 @@ function updatePartWidth() {
 
 function updateTolerance() {
   updateComparison();
+}
+
+function generatePart() {
+  const availableAppearances = partAppearances.filter(
+    (appearance) => appearance.material !== measuredPart.dataset.material,
+  );
+  const appearance = availableAppearances[Math.floor(Math.random() * availableAppearances.length)];
+  const currentWidth = partWidthControl.valueAsNumber;
+  let generatedWidth;
+
+  do {
+    const widthInTenths =
+      Math.floor(
+        Math.random() * (maximumGeneratedWidthTenths - minimumGeneratedWidthTenths + 1),
+      ) + minimumGeneratedWidthTenths;
+    generatedWidth = widthInTenths / 10;
+  } while (generatedWidth === currentWidth);
+
+  partWidthControl.value = generatedWidth.toFixed(1);
+  measuredPart.dataset.material = appearance.material;
+  measuredPart.dataset.shape = appearance.shape;
+  partKind.textContent = appearance.label;
+  updatePartWidth();
 }
 
 function updateMeasurement() {
@@ -194,6 +231,7 @@ function handlePointerEnd(event) {
 measurementControl.addEventListener("input", updateMeasurement);
 partWidthControl.addEventListener("input", updatePartWidth);
 toleranceControl.addEventListener("input", updateTolerance);
+generatePartButton.addEventListener("click", generatePart);
 measurementControl.addEventListener("keydown", handleMeasurementKeydown);
 caliperStage.addEventListener("pointerdown", handlePointerDown);
 caliperStage.addEventListener("pointermove", handlePointerMove);
