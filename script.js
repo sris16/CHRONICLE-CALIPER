@@ -206,10 +206,14 @@ function updatePressure() {
   pressureValue.value = `${pressurePercent}%`;
   pressureTime.value = `${Math.max(0, Math.ceil((pressureDuration - elapsed) / 1000))} s`;
   pressureState.textContent = levelLabel;
-  caliperStage.style.setProperty("--ink-opacity", String(1 - pressure * 0.82));
-  levelTwoLanesContainer.querySelectorAll(".caliper-stage").forEach((stage) => {
-    stage.style.setProperty("--ink-opacity", String(1 - pressure * 0.82));
-  });
+  const inkOpacity = String(1 - pressure * 0.82);
+  if (isLevelTwo) {
+    levelTwoCaliperStages.forEach((stage) => {
+      stage.style.setProperty("--ink-opacity", inkOpacity);
+    });
+  } else {
+    caliperStage.style.setProperty("--ink-opacity", inkOpacity);
+  }
 
   if (pressurePercent === 100) {
     if (pressureTimer !== null) {
@@ -1562,6 +1566,9 @@ const levelTwoLaneControllers = ["A", "B"].map((laneLetter) => {
   levelTwoLanesContainer.append(laneRoot);
   return createLevelTwoLane(laneRoot, laneLetter);
 });
+const levelTwoCaliperStages = [
+  ...levelTwoLanesContainer.querySelectorAll(".caliper-stage"),
+];
 
 measurementControl.addEventListener("input", () => {
   startPressureTimer();
