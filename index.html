@@ -13,29 +13,79 @@
       <header class="page-header">
         <p class="eyebrow">A game experience</p>
         <h1>Chronicle Caliper</h1>
-        <p class="page-description">Your next challenge starts here.</p>
+        <p class="page-description">An interactive study in precision.</p>
       </header>
 
       <section class="game-panel" aria-label="Game">
         <div class="game-hud" aria-label="Game information">
           <div class="hud-item">
-            <span class="hud-label">Status</span>
-            <p class="hud-value" id="game-status" aria-live="polite">Ready</p>
+            <span class="hud-label">Instrument</span>
+            <p class="hud-value">Vernier caliper</p>
           </div>
           <div class="hud-item">
-            <span class="hud-label">Score</span>
-            <p class="hud-value" id="game-score">0</p>
+            <span class="hud-label">Measuring range</span>
+            <p class="hud-value">0–100 mm</p>
           </div>
         </div>
 
-        <section class="game-board" aria-label="Game area">
-          <canvas
-            id="game-canvas"
-            role="img"
-            aria-label="Game environment with a player marker on a platform"
-          >
-            Your browser does not support HTML canvas.
-          </canvas>
+        <section class="game-board" aria-label="Caliper measurement interface">
+          <div class="instrument-panel">
+            <div class="instrument-heading">
+              <div>
+                <p class="instrument-kicker">Metric instrument · 0.1 mm increments</p>
+                <h2>Adjust the caliper</h2>
+              </div>
+              <div class="measurement-display">
+                <span class="measurement-label">Measurement</span>
+                <output id="measurement-readout" for="measurement-control" aria-live="polite">0.0</output>
+                <span class="measurement-unit">mm</span>
+              </div>
+            </div>
+
+            <div class="caliper-stage" id="caliper-stage" style="--jaw-position: 0%">
+              <div class="caliper-beam" aria-hidden="true">
+                <div class="caliper-ticks"></div>
+                <div class="scale-labels">
+                  <span>0</span>
+                  <span style="left: 10%">10</span>
+                  <span style="left: 20%">20</span>
+                  <span style="left: 30%">30</span>
+                  <span style="left: 40%">40</span>
+                  <span style="left: 50%">50</span>
+                  <span style="left: 60%">60</span>
+                  <span style="left: 70%">70</span>
+                  <span style="left: 80%">80</span>
+                  <span style="left: 90%">90</span>
+                  <span class="scale-label-end" style="left: 100%">100</span>
+                </div>
+              </div>
+              <div class="measured-object" aria-hidden="true"></div>
+              <div class="caliper-jaw caliper-jaw-fixed" aria-hidden="true"></div>
+              <div class="caliper-slider" id="caliper-slider" aria-hidden="true">
+                <span class="caliper-jaw caliper-jaw-moving"></span>
+                <span class="vernier-mark"></span>
+              </div>
+            </div>
+
+            <div class="measurement-control">
+              <label for="measurement-control">Move the sliding jaw</label>
+              <div class="range-row">
+                <span aria-hidden="true">0</span>
+                <input
+                  id="measurement-control"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value="0"
+                  aria-label="Caliper opening in millimeters"
+                  aria-valuetext="0.0 millimeters"
+                />
+                <span aria-hidden="true">100 mm</span>
+              </div>
+              <p class="control-hint">Drag the slider or use the arrow keys to adjust the opening.</p>
+            </div>
+          </div>
         </section>
       </section>
     </main>

@@ -161,15 +161,237 @@ h1 {
 }
 
 .game-board {
-  height: clamp(18rem, 48vw, 30rem);
-  overflow: hidden;
-  background: #e8d5ad;
+  padding: clamp(1rem, 4vw, 2rem);
+  background:
+    radial-gradient(ellipse at 50% 0, rgb(255 250 226 / 70%), transparent 60%),
+    repeating-linear-gradient(8deg, rgb(95 67 38 / 3%) 0 1px, transparent 1px 5px),
+    #e8d5ad;
 }
 
-#game-canvas {
+.instrument-panel {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid #a78252;
+  background:
+    repeating-linear-gradient(0deg, rgb(95 67 38 / 3%) 0 1px, transparent 1px 5px),
+    #f4e8ca;
+  box-shadow:
+    inset 0 0 0 4px rgb(121 87 53 / 10%),
+    0 0 0 3px rgb(121 87 53 / 9%);
+}
+
+.instrument-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.instrument-kicker {
+  margin: 0 0 0.4rem;
+  color: #795c3e;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.instrument-heading h2 {
+  margin: 0;
+  color: #49311f;
+  font-size: clamp(1.2rem, 3vw, 1.65rem);
+  font-weight: 600;
+}
+
+.measurement-display {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: 0.35rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #755337;
+  background: #493b2c;
+  color: #f4e6bf;
+  box-shadow: inset 0 0 0 2px rgb(244 230 191 / 14%);
+  font-family: "Courier New", monospace;
+}
+
+.measurement-label {
+  grid-column: 1 / -1;
+  color: #d3bd8c;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#measurement-readout {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.measurement-unit {
+  color: #d3bd8c;
+  font-size: 0.85rem;
+}
+
+.caliper-stage {
+  position: relative;
+  height: 11rem;
+  margin: 1.75rem 0 1.25rem;
+  overflow: hidden;
+  border: 1px solid #c1a77a;
+  background:
+    radial-gradient(ellipse at 50% 0, rgb(255 252 234 / 90%), transparent 75%),
+    #eadbb9;
+  --jaw-position: 0%;
+}
+
+.caliper-beam {
+  position: absolute;
+  top: 6.2rem;
+  right: 12%;
+  left: 12%;
+  height: 2.35rem;
+  border: 1px solid #786044;
+  background: linear-gradient(#d9c18f, #b59866 48%, #d1b982);
+  box-shadow: inset 0 1px rgb(255 250 224 / 75%), 0 2px 3px rgb(67 45 25 / 18%);
+}
+
+.caliper-ticks {
+  position: absolute;
+  inset: 0.2rem 0.15rem auto;
+  height: 1rem;
+  background-image:
+    repeating-linear-gradient(to right, transparent 0 7px, rgb(68 49 33 / 60%) 7px 8px),
+    repeating-linear-gradient(to right, transparent 0 79px, #49311f 79px 81px);
+}
+
+.scale-labels {
+  position: absolute;
+  inset: 1.2rem 0.15rem auto;
+  height: 1rem;
+  color: #49311f;
+  font-family: "Courier New", monospace;
+  font-size: 0.63rem;
+}
+
+.scale-labels span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.scale-labels span:first-child {
+  transform: none;
+}
+
+.scale-labels .scale-label-end {
+  transform: translateX(-100%);
+}
+
+.measured-object {
+  position: absolute;
+  top: 3.85rem;
+  left: calc(12% + 1.25rem);
+  width: var(--jaw-position);
+  height: 2.2rem;
+  border: 1px solid #805231;
+  background: linear-gradient(135deg, #c37e42, #e0ae66 52%, #b96e3c);
+  box-shadow: inset 0 0 0 2px rgb(255 231 177 / 30%), 0 2px 4px rgb(69 44 24 / 20%);
+}
+
+.caliper-jaw {
+  position: absolute;
+  width: 0.55rem;
+  height: 5.55rem;
+  background: linear-gradient(90deg, #85643d, #d4b77d 48%, #8b6941);
+  box-shadow: 1px 1px 2px rgb(61 40 22 / 30%);
+}
+
+.caliper-jaw-fixed {
+  top: 2.5rem;
+  left: 12%;
+}
+
+.caliper-jaw-fixed::before,
+.caliper-jaw-moving {
+  background: linear-gradient(#ddc58f, #a78653);
+}
+
+.caliper-jaw-fixed::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.8rem;
+  height: 0.55rem;
+  content: "";
+}
+
+.caliper-slider {
+  position: absolute;
+  top: 2.5rem;
+  left: calc(14% + var(--jaw-position));
+  width: 2rem;
+  height: 5.55rem;
+  border-right: 0.55rem solid #98764a;
+  background: linear-gradient(90deg, transparent 78%, #c6a975 78% 100%);
+  filter: drop-shadow(1px 1px 1px rgb(61 40 22 / 25%));
+}
+
+.caliper-jaw-moving {
+  top: 0;
+  left: -1.45rem;
+  width: 1.45rem;
+  height: 0.55rem;
+}
+
+.vernier-mark {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.5rem;
+  width: 0.8rem;
+  height: 1px;
+  background: #49311f;
+}
+
+.measurement-control {
+  padding-top: 0.25rem;
+}
+
+.measurement-control label {
   display: block;
+  margin-bottom: 0.6rem;
+  color: #49311f;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.range-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: #795c3e;
+  font-family: "Courier New", monospace;
+  font-size: 0.75rem;
+}
+
+#measurement-control {
   width: 100%;
-  height: 100%;
+  margin: 0;
+  accent-color: #805231;
+  cursor: ew-resize;
+}
+
+#measurement-control:focus-visible {
+  outline: 2px solid #805231;
+  outline-offset: 4px;
+}
+
+.control-hint {
+  margin: 0.5rem 0 0;
+  color: #795c3e;
+  font-size: 0.8rem;
+  font-style: italic;
 }
 
 @media (max-width: 480px) {
@@ -189,7 +411,30 @@ h1 {
     padding: 1rem;
   }
 
-  .game-board {
-    height: 17rem;
+  .instrument-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .measurement-display {
+    align-self: stretch;
+    justify-content: start;
+  }
+
+  .caliper-stage {
+    margin-top: 1.25rem;
+  }
+
+  .caliper-slider {
+    width: 1.5rem;
+  }
+
+  .caliper-jaw-moving {
+    left: -1.1rem;
+    width: 1.1rem;
+  }
+
+  .measured-object {
+    left: calc(12% + 0.9rem);
   }
 }
