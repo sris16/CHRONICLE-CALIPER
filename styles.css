@@ -497,7 +497,7 @@ h1 {
   left: calc(50% - 1.4rem);
   width: 2.8rem;
   height: 1.4rem;
-  transform: rotate(-20deg);
+  transform: rotate(var(--mirror-angle, 0deg));
   transform-origin: center bottom;
   border: 1px solid #62505f;
   background:
@@ -518,10 +518,6 @@ h1 {
   border-top: 0;
   background: #b89b70;
   content: "";
-}
-
-.sorting-lane.is-mirrored .lane-mirror-panel {
-  transform: rotate(20deg);
 }
 
 .sorting-lane.is-mirrored .lane-caliper-stage::before {
@@ -641,6 +637,22 @@ h1 {
   margin: 0;
   color: #68566a;
   font-size: 0.72rem;
+}
+
+.lane-mirror-target strong {
+  color: #62505f;
+  font-family: "Courier New", monospace;
+}
+
+.sorting-lane.has-target-mirror-angle .lane-mirror-panel {
+  box-shadow:
+    0 0 0 2px rgb(76 101 45 / 45%),
+    0 2px 5px rgb(44 34 47 / 28%),
+    inset 0 0 0 2px rgb(255 255 255 / 48%);
+}
+
+.sorting-lane.has-target-mirror-angle .lane-mirror-target strong {
+  color: #4c652d;
 }
 
 .lane-part-controls > button {

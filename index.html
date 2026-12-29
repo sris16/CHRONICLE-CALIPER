@@ -140,7 +140,9 @@
                   Sort by measurement error: inside tolerance is aligned, near misses are up to twice
                   tolerance, and far misses exceed twice tolerance. Each lane has its own part,
                   caliper reading, tolerance, and target counts. Use each lane's mirror switch to
-                  move its panel and reverse incoming part direction without changing sorting targets.
+                  rotate its panel by 45 degrees and reverse incoming part direction without
+                  changing sorting targets. Each part also has a required mirror angle; both
+                  the panel and caliper must be on target to earn alignment points.
                 </p>
               </div>
               <button id="return-level-one" type="button">Return to Level 1</button>
@@ -190,7 +192,7 @@
                         <span class="scale-label-end" style="left: 100%">100</span>
                       </div>
                     </div>
-                    <div class="lane-mirror-panel" aria-hidden="true"></div>
+                    <div class="lane-mirror-panel" data-mirror-surface aria-hidden="true"></div>
                     <span class="marginalia-note marginalia-note-left" aria-hidden="true">
                       MENSURA
                     </span>
@@ -275,6 +277,9 @@
                       />
                     </label>
                     <p>Part: <strong data-lane-part-name>Copper bar</strong></p>
+                    <p class="lane-mirror-target">
+                      Required mirror: <strong data-mirror-target>0 deg</strong>
+                    </p>
                     <button type="button" data-lane-generate>Generate part</button>
                     <button type="button" data-lane-sort>Sort this lane</button>
                   </div>

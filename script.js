@@ -126,6 +126,7 @@ const levelTwoTargetCategories = [
   "near-over",
   "far-over",
 ];
+const levelTwoMirrorAngles = [0, 45, 90, 135, 180, 225, 270, 315];
 const minimumGeneratedWidthTenths = 50;
 const maximumGeneratedWidthTenths = 950;
 const pointsPerAlignedPart = 100;
@@ -544,7 +545,9 @@ function createLevelTwoLane(root, laneLetter) {
   const generateButton = root.querySelector("[data-lane-generate]");
   const sortButton = root.querySelector("[data-lane-sort]");
   const mirrorSwitchButton = root.querySelector("[data-lane-mirror]");
+  const mirrorPanelSurface = root.querySelector("[data-mirror-surface]");
   const mirrorDirectionOutput = root.querySelector("[data-mirror-direction]");
+  const mirrorTargetOutput = root.querySelector("[data-mirror-target]");
   const targetsArea = root.querySelector("[data-lane-targets]");
   const laneLabelElement = root.querySelector(".lane-label");
   const laneTitleElement = root.querySelector(".lane-title");
@@ -567,7 +570,9 @@ function createLevelTwoLane(root, laneLetter) {
     !(generateButton instanceof HTMLButtonElement) ||
     !(sortButton instanceof HTMLButtonElement) ||
     !(mirrorSwitchButton instanceof HTMLButtonElement) ||
+    !(mirrorPanelSurface instanceof HTMLElement) ||
     !(mirrorDirectionOutput instanceof HTMLElement) ||
+    !(mirrorTargetOutput instanceof HTMLElement) ||
     !(targetsArea instanceof HTMLElement) ||
     !(laneLabelElement instanceof HTMLElement) ||
     !(laneTitleElement instanceof HTMLElement) ||
@@ -580,6 +585,8 @@ function createLevelTwoLane(root, laneLetter) {
   const laneLabel = `Lane ${laneLetter}`;
   const targetLabels = ["Far undersized", "Undersized", "Aligned", "Oversized", "Far oversized"];
   let isMirrored = false;
+  let mirrorAngle = 0;
+  let requiredMirrorAngle = 0;
   let partIsTraveling = false;
 
   root.setAttribute("aria-label", `${laneLabel} independent sorting lane`);
@@ -705,14 +712,23 @@ function createLevelTwoLane(root, laneLetter) {
 
   function updateMirrorPanel() {
     const directionDescription = isMirrored ? "right to left" : "left to right";
+    const displayedMirrorAngle = mirrorAngle % 360;
     root.classList.toggle("is-mirrored", isMirrored);
+    root.classList.toggle(
+      "has-target-mirror-angle",
+      displayedMirrorAngle === requiredMirrorAngle,
+    );
+    mirrorPanelSurface.style.setProperty("--mirror-angle", `${mirrorAngle}deg`);
     mirrorSwitchButton.setAttribute("aria-pressed", String(isMirrored));
     mirrorSwitchButton.setAttribute(
       "aria-label",
       `${laneLabel} mirror switch is ${isMirrored ? "active" : "inactive"}. ` +
-        `Incoming parts travel ${directionDescription}. Activate to change direction.`,
+        `Incoming parts travel ${directionDescription}. Mirror angle: ${displayedMirrorAngle} degrees; ` +
+        `this part requires ${requiredMirrorAngle} degrees. ` +
+        "Activate to rotate the panel 45 degrees.",
     );
-    mirrorDirectionOutput.textContent = `Incoming: ${directionDescription}`;
+    mirrorDirectionOutput.textContent =
+      `Incoming: ${directionDescription} - Panel: ${displayedMirrorAngle} deg`;
   }
 
   function animateArrival() {
@@ -755,6 +771,13 @@ function createLevelTwoLane(root, laneLetter) {
 
   function generatePart() {
     startPressureTimer();
+    const availableMirrorAngles = levelTwoMirrorAngles.filter(
+      (angle) => angle !== mirrorAngle % 360,
+    );
+    requiredMirrorAngle =
+      availableMirrorAngles[Math.floor(Math.random() * availableMirrorAngles.length)];
+    mirrorTargetOutput.textContent = `${requiredMirrorAngle} deg`;
+    updateMirrorPanel();
     const availableAppearances = partAppearances.filter(
       (appearance) => appearance.material !== part.dataset.material,
     );
@@ -783,7 +806,8 @@ function createLevelTwoLane(root, laneLetter) {
     animateArrival();
   }
 
-  function toggleMirrorPanel() {
+  function activateMirrorSwitch() {
+    mirrorAngle += 45;
     isMirrored = !isMirrored;
     updateMirrorPanel();
 
@@ -839,6 +863,8 @@ function createLevelTwoLane(root, laneLetter) {
       Math.round((Number(measurementInput.value) - partWidth) / measurementStep);
     const toleranceSteps = Math.round(tolerance / measurementStep);
     const targetIndex = getLevelTwoTargetIndex(differenceSteps, toleranceSteps);
+    const displayedMirrorAngle = mirrorAngle % 360;
+    const mirrorIsAligned = displayedMirrorAngle === requiredMirrorAngle;
     const targetBin = laneBins[targetIndex];
     laneBins.forEach((bin, index) => {
       bin.classList.toggle("is-active", index === targetIndex);
@@ -848,11 +874,15 @@ function createLevelTwoLane(root, laneLetter) {
     );
     sortButton.disabled = true;
 
-    if (targetIndex === 2) {
+    if (targetIndex === 2 && mirrorIsAligned) {
       playerScore += pointsPerAlignedPart;
       playerScoreOutput.value = String(playerScore);
       sortingStatus.textContent =
-        `${laneLabel} aligned the part. +${pointsPerAlignedPart} points; total ${playerScore}.`;
+        `${laneLabel} aligned the part and mirror. +${pointsPerAlignedPart} points; total ${playerScore}.`;
+    } else if (targetIndex === 2) {
+      sortingStatus.textContent =
+        `${laneLabel} measured within tolerance, but the mirror is at ${displayedMirrorAngle} deg. ` +
+        `This part required ${requiredMirrorAngle} deg. No points awarded.`;
     } else {
       const side = targetIndex < 2 ? "too narrow" : "too wide";
       const distance =
@@ -860,7 +890,10 @@ function createLevelTwoLane(root, laneLetter) {
           ? "more than twice the tolerance"
           : "outside tolerance but no more than twice the tolerance";
       sortingStatus.textContent = `${laneLabel} sorted ${targetLabels[targetIndex].toLowerCase()}: ` +
-        `the reading is ${distance} ${side}${detectCollision() ? "; jaw contact detected." : "."}`;
+        `the reading is ${distance} ${side}${detectCollision() ? "; jaw contact detected." : "."}` +
+        (mirrorIsAligned
+          ? ""
+          : ` Mirror is at ${displayedMirrorAngle} deg; this part requires ${requiredMirrorAngle} deg.`);
     }
 
     animateToTarget(targetBin);
@@ -941,7 +974,7 @@ function createLevelTwoLane(root, laneLetter) {
   toleranceInput.addEventListener("input", updateComparison);
   generateButton.addEventListener("click", generatePart);
   sortButton.addEventListener("click", sortPart);
-  mirrorSwitchButton.addEventListener("click", toggleMirrorPanel);
+  mirrorSwitchButton.addEventListener("click", activateMirrorSwitch);
   stage.addEventListener("pointerdown", handlePointerDown);
   stage.addEventListener("pointermove", handlePointerMove);
   stage.addEventListener("pointerup", handlePointerEnd);
@@ -951,6 +984,7 @@ function createLevelTwoLane(root, laneLetter) {
   return {
     start() {
       isMirrored = false;
+      mirrorAngle = 0;
       updateMirrorPanel();
       measurementInput.value = minimumMeasurement.toFixed(1);
       widthInput.value = "32.5";
