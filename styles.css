@@ -252,6 +252,18 @@ h1 {
   --jaw-gap: 0%;
 }
 
+.caliper-stage::before {
+  position: absolute;
+  top: 4.95rem;
+  left: 0;
+  width: 50%;
+  height: 1px;
+  background: repeating-linear-gradient(to right, #9b7045 0 6px, transparent 6px 12px);
+  content: "";
+  opacity: 0.65;
+  pointer-events: none;
+}
+
 .caliper-stage.is-dragging {
   cursor: grabbing;
 }

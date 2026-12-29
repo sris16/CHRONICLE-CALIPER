@@ -109,6 +109,26 @@ function updateTolerance() {
   updateComparison();
 }
 
+function animatePartArrival() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+
+  const travelDistance = caliperStage.clientWidth + measuredPart.getBoundingClientRect().width;
+  measuredPart.animate(
+    [
+      { transform: `translateX(-${travelDistance}px)`, opacity: 0 },
+      { offset: 0.78, transform: "translateX(-0.75rem)", opacity: 1 },
+      { transform: "translateX(0)", opacity: 1 },
+    ],
+    {
+      duration: 1100,
+      easing: "cubic-bezier(0.2, 0.65, 0.3, 1)",
+      fill: "none",
+    },
+  );
+}
+
 function generatePart() {
   const availableAppearances = partAppearances.filter(
     (appearance) => appearance.material !== measuredPart.dataset.material,
@@ -130,6 +150,7 @@ function generatePart() {
   measuredPart.dataset.shape = appearance.shape;
   partKind.textContent = appearance.label;
   updatePartWidth();
+  animatePartArrival();
 }
 
 function updateMeasurement() {
