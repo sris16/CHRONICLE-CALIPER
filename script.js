@@ -543,7 +543,7 @@ function createLevelTwoLane(root, laneLetter) {
   const sortingStatus = root.querySelector("[data-lane-sort-status]");
   const generateButton = root.querySelector("[data-lane-generate]");
   const sortButton = root.querySelector("[data-lane-sort]");
-  const mirrorPanelButton = root.querySelector("[data-lane-mirror]");
+  const mirrorSwitchButton = root.querySelector("[data-lane-mirror]");
   const mirrorDirectionOutput = root.querySelector("[data-mirror-direction]");
   const targetsArea = root.querySelector("[data-lane-targets]");
   const laneLabelElement = root.querySelector(".lane-label");
@@ -566,7 +566,7 @@ function createLevelTwoLane(root, laneLetter) {
     !(sortingStatus instanceof HTMLElement) ||
     !(generateButton instanceof HTMLButtonElement) ||
     !(sortButton instanceof HTMLButtonElement) ||
-    !(mirrorPanelButton instanceof HTMLButtonElement) ||
+    !(mirrorSwitchButton instanceof HTMLButtonElement) ||
     !(mirrorDirectionOutput instanceof HTMLElement) ||
     !(targetsArea instanceof HTMLElement) ||
     !(laneLabelElement instanceof HTMLElement) ||
@@ -706,10 +706,10 @@ function createLevelTwoLane(root, laneLetter) {
   function updateMirrorPanel() {
     const directionDescription = isMirrored ? "right to left" : "left to right";
     root.classList.toggle("is-mirrored", isMirrored);
-    mirrorPanelButton.setAttribute("aria-pressed", String(isMirrored));
-    mirrorPanelButton.setAttribute(
+    mirrorSwitchButton.setAttribute("aria-pressed", String(isMirrored));
+    mirrorSwitchButton.setAttribute(
       "aria-label",
-      `${laneLabel} mirror panel is ${isMirrored ? "active" : "inactive"}. ` +
+      `${laneLabel} mirror switch is ${isMirrored ? "active" : "inactive"}. ` +
         `Incoming parts travel ${directionDescription}. Activate to change direction.`,
     );
     mirrorDirectionOutput.textContent = `Incoming: ${directionDescription}`;
@@ -906,7 +906,7 @@ function createLevelTwoLane(root, laneLetter) {
       !event.isPrimary ||
       event.button !== 0 ||
       !(event.target instanceof Element) ||
-      event.target.closest(".sorting-area")
+      event.target.closest(".sorting-area, .lane-mirror-panel")
     ) {
       return;
     }
@@ -941,7 +941,7 @@ function createLevelTwoLane(root, laneLetter) {
   toleranceInput.addEventListener("input", updateComparison);
   generateButton.addEventListener("click", generatePart);
   sortButton.addEventListener("click", sortPart);
-  mirrorPanelButton.addEventListener("click", toggleMirrorPanel);
+  mirrorSwitchButton.addEventListener("click", toggleMirrorPanel);
   stage.addEventListener("pointerdown", handlePointerDown);
   stage.addEventListener("pointermove", handlePointerMove);
   stage.addEventListener("pointerup", handlePointerEnd);

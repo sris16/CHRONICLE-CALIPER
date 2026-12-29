@@ -139,8 +139,8 @@
                 <p>
                   Sort by measurement error: inside tolerance is aligned, near misses are up to twice
                   tolerance, and far misses exceed twice tolerance. Each lane has its own part,
-                  caliper reading, tolerance, and target counts. Use its mirror panel to reverse
-                  incoming part direction without changing the sorting targets.
+                  caliper reading, tolerance, and target counts. Use each lane's mirror switch to
+                  move its panel and reverse incoming part direction without changing sorting targets.
                 </p>
               </div>
               <button id="return-level-one" type="button">Return to Level 1</button>
@@ -160,14 +160,16 @@
                     <p>Measure this stream and sort it without affecting the other lane.</p>
                   </header>
                   <button
-                    class="mirror-panel"
+                    class="mirror-switch"
                     type="button"
                     data-lane-mirror
                     aria-pressed="false"
                   >
-                    <span class="mirror-panel-arrow" aria-hidden="true">→</span>
+                    <span class="mirror-switch-track" aria-hidden="true">
+                      <span class="mirror-switch-thumb"></span>
+                    </span>
                     <span class="mirror-panel-copy">
-                      <strong>Mirror panel</strong>
+                      <strong>Mirror switch</strong>
                       <small data-mirror-direction>Incoming: left to right</small>
                     </span>
                   </button>
@@ -188,6 +190,7 @@
                         <span class="scale-label-end" style="left: 100%">100</span>
                       </div>
                     </div>
+                    <div class="lane-mirror-panel" aria-hidden="true"></div>
                     <span class="marginalia-note marginalia-note-left" aria-hidden="true">
                       MENSURA
                     </span>
