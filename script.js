@@ -17,6 +17,7 @@ const oversizedBin = document.getElementById("oversized-bin");
 const undersizedCountOutput = document.getElementById("undersized-count");
 const alignedCountOutput = document.getElementById("aligned-count");
 const oversizedCountOutput = document.getElementById("oversized-count");
+const playerScoreOutput = document.getElementById("player-score");
 const comparisonStatus = document.getElementById("comparison-status");
 const acceptedRange = document.getElementById("accepted-range");
 const measurementDifference = document.getElementById("measurement-difference");
@@ -41,6 +42,7 @@ if (
   !(undersizedCountOutput instanceof HTMLOutputElement) ||
   !(alignedCountOutput instanceof HTMLOutputElement) ||
   !(oversizedCountOutput instanceof HTMLOutputElement) ||
+  !(playerScoreOutput instanceof HTMLOutputElement) ||
   !(comparisonStatus instanceof HTMLElement) ||
   !(acceptedRange instanceof HTMLOutputElement) ||
   !(measurementDifference instanceof HTMLOutputElement) ||
@@ -60,9 +62,11 @@ const partAppearances = [
 ];
 const minimumGeneratedWidthTenths = 50;
 const maximumGeneratedWidthTenths = 950;
+const pointsPerAlignedPart = 100;
 let undersizedCount = 0;
 let alignedCount = 0;
 let oversizedCount = 0;
+let playerScore = 0;
 
 function getMeasurementFraction(measurement) {
   return (measurement - minimumMeasurement) / (maximumMeasurement - minimumMeasurement);
@@ -267,7 +271,9 @@ function sortPart() {
   } else {
     alignedCount += 1;
     alignedCountOutput.value = String(alignedCount);
-    sortingStatus.textContent = "Sorted as aligned — measured width is within tolerance.";
+    playerScore += pointsPerAlignedPart;
+    playerScoreOutput.value = String(playerScore);
+    sortingStatus.textContent = `Sorted as aligned — +${pointsPerAlignedPart} points. Total: ${playerScore}.`;
   }
 
   animatePartToBin(targetBin);

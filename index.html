@@ -26,6 +26,10 @@
             <span class="hud-label">Measuring range</span>
             <p class="hud-value">0–100 mm</p>
           </div>
+          <div class="hud-item">
+            <span class="hud-label">Score</span>
+            <p class="hud-value"><output id="player-score" aria-live="polite">0</output> pts</p>
+          </div>
         </div>
 
         <section class="game-board" aria-label="Caliper measurement interface">
@@ -113,7 +117,7 @@
             </div>
             <div class="sorting-controls">
               <button id="sort-part" type="button">Sort part</button>
-              <span>Check the jaw fit before sending the part to a bin.</span>
+              <span>Accurate alignment within tolerance earns 100 points.</span>
             </div>
 
             <div class="part-check">

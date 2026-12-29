@@ -133,6 +133,7 @@ h1 {
 
 .game-hud {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1.25rem 1.5rem;
