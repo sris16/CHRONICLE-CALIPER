@@ -42,6 +42,7 @@ const playerScoreOutput = document.getElementById("player-score");
 const pressureMeter = document.getElementById("pressure-meter");
 const pressureFill = document.getElementById("pressure-fill");
 const pressureValue = document.getElementById("pressure-value");
+const pressureTime = document.getElementById("pressure-time");
 const pressureState = document.getElementById("pressure-state");
 const comparisonStatus = document.getElementById("comparison-status");
 const acceptedRange = document.getElementById("accepted-range");
@@ -96,6 +97,7 @@ if (
   !(pressureMeter instanceof HTMLElement) ||
   !(pressureFill instanceof HTMLElement) ||
   !(pressureValue instanceof HTMLOutputElement) ||
+  !(pressureTime instanceof HTMLOutputElement) ||
   !(pressureState instanceof HTMLElement) ||
   !(comparisonStatus instanceof HTMLElement) ||
   !(acceptedRange instanceof HTMLOutputElement) ||
@@ -130,13 +132,17 @@ const levelTwoMirrorAngles = [0, 45, 90, 135, 180, 225, 270, 315];
 const minimumGeneratedWidthTenths = 50;
 const maximumGeneratedWidthTenths = 950;
 const pointsPerAlignedPart = 100;
-const maximumPressureDuration = 90_000;
+const levelOnePressureDuration = 90_000;
+const levelTwoPressureDuration = 60_000;
+const levelTwoArrivalInitialDuration = 850;
+const levelTwoArrivalMinimumDuration = 500;
 let undersizedCount = 0;
 let alignedCount = 0;
 let oversizedCount = 0;
 let playerScore = 0;
 let pressureStartedAt = null;
 let pressureTimer = null;
+let pressureDuration = levelOnePressureDuration;
 let activeLessonPartIndex = 0;
 let lessonSorted = false;
 let lessonRetryCategory = null;
@@ -150,7 +156,8 @@ function updatePressure() {
     return;
   }
 
-  const pressure = Math.min((performance.now() - pressureStartedAt) / maximumPressureDuration, 1);
+  const elapsed = performance.now() - pressureStartedAt;
+  const pressure = Math.min(elapsed / pressureDuration, 1);
   const pressurePercent = Math.floor(pressure * 100);
   const level =
     pressurePercent >= 75
@@ -167,6 +174,7 @@ function updatePressure() {
   pressureMeter.setAttribute("aria-valuetext", `${levelLabel}, ${pressurePercent} percent`);
   pressureFill.style.width = `${pressure * 100}%`;
   pressureValue.value = `${pressurePercent}%`;
+  pressureTime.value = `${Math.max(0, Math.ceil((pressureDuration - elapsed) / 1000))} s`;
   pressureState.textContent = levelLabel;
   caliperStage.style.setProperty("--ink-opacity", String(1 - pressure * 0.82));
   levelTwoLanesContainer.querySelectorAll(".caliper-stage").forEach((stage) => {
@@ -184,9 +192,26 @@ function startPressureTimer() {
     return;
   }
 
+  pressureDuration = isLevelTwo ? levelTwoPressureDuration : levelOnePressureDuration;
   pressureStartedAt = performance.now();
   updatePressure();
   pressureTimer = window.setInterval(updatePressure, 250);
+}
+
+function restartPressureTimer() {
+  if (pressureTimer !== null) {
+    window.clearInterval(pressureTimer);
+    pressureTimer = null;
+  }
+
+  pressureStartedAt = null;
+  startPressureTimer();
+}
+
+function getPressureProgress() {
+  return pressureStartedAt === null
+    ? 0
+    : Math.min((performance.now() - pressureStartedAt) / pressureDuration, 1);
 }
 
 function getMeasurementFraction(measurement) {
@@ -400,12 +425,14 @@ function enterLevelTwo() {
   });
   levelTwoBins.forEach((bin) => bin.classList.remove("is-active"));
   setLevelTwoMode(true);
+  restartPressureTimer();
   levelTwoLaneControllers.forEach((lane) => lane.start());
   levelTwoLanesContainer.querySelector("[data-lane-measurement]").focus();
 }
 
 function returnToLevelOne() {
   setLevelTwoMode(false);
+  restartPressureTimer();
   loadLessonPart(0);
   measurementControl.focus();
 }
@@ -741,6 +768,11 @@ function createLevelTwoLane(root, laneLetter) {
 
     const travelDistance = stage.clientWidth + part.getBoundingClientRect().width;
     const travelDirection = isMirrored ? 1 : -1;
+    const arrivalDuration = Math.round(
+      levelTwoArrivalInitialDuration -
+        (levelTwoArrivalInitialDuration - levelTwoArrivalMinimumDuration) *
+          getPressureProgress(),
+    );
     partIsTraveling = true;
     const animation = part.animate(
       [
@@ -753,7 +785,7 @@ function createLevelTwoLane(root, laneLetter) {
         { transform: "translateX(0)", opacity: 1 },
       ],
       {
-        duration: 1100,
+        duration: arrivalDuration,
         easing: "cubic-bezier(0.2, 0.65, 0.3, 1)",
         fill: "none",
       },

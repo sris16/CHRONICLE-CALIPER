@@ -210,12 +210,25 @@ h1 {
   text-align: right;
 }
 
-.pressure-state {
-  display: block;
+.pressure-details {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
   margin-top: 0.25rem;
+}
+
+.pressure-state {
   color: #795c3e;
   font-size: 0.7rem;
   font-style: italic;
+}
+
+.pressure-countdown {
+  color: #49311f;
+  font-family: "Courier New", monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
 }
 
 .game-board {

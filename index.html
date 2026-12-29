@@ -48,7 +48,12 @@
               </div>
               <output id="pressure-value">0%</output>
             </div>
-            <span class="pressure-state" id="pressure-state">Calm · begins with play</span>
+            <div class="pressure-details">
+              <span class="pressure-state" id="pressure-state">Calm · begins with play</span>
+              <span class="pressure-countdown">
+                Max pressure in <output id="pressure-time" aria-live="off">90 s</output>
+              </span>
+            </div>
           </div>
         </div>
 
@@ -142,7 +147,8 @@
                   caliper reading, tolerance, and target counts. Use each lane's mirror switch to
                   rotate its panel by 45 degrees and reverse incoming part direction without
                   changing sorting targets. Each part also has a required mirror angle; both
-                  the panel and caliper must be on target to earn alignment points.
+                  the panel and caliper must be on target to earn alignment points. Pressure
+                  reaches its maximum in 60 seconds, and parts arrive faster as pressure rises.
                 </p>
               </div>
               <button id="return-level-one" type="button">Return to Level 1</button>
