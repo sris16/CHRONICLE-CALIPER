@@ -76,13 +76,17 @@
                 Part ready at the jaws; adjust spacing, then sort.
               </p>
               <div class="sorting-area" role="group" aria-label="Part sorting area">
-                <div class="sorting-bin sorting-bin-accepted" id="accepted-bin">
-                  <span>Within tolerance</span>
-                  <output id="accepted-count" aria-label="Accepted parts">0</output>
+                <div class="sorting-bin sorting-bin-undersized" id="undersized-bin">
+                  <span>Undersized</span>
+                  <output id="undersized-count" aria-label="Undersized parts">0</output>
                 </div>
-                <div class="sorting-bin sorting-bin-rejected" id="rejected-bin">
-                  <span>Out of tolerance</span>
-                  <output id="rejected-count" aria-label="Rejected parts">0</output>
+                <div class="sorting-bin sorting-bin-aligned" id="aligned-bin">
+                  <span>Aligned</span>
+                  <output id="aligned-count" aria-label="Aligned parts">0</output>
+                </div>
+                <div class="sorting-bin sorting-bin-oversized" id="oversized-bin">
+                  <span>Oversized</span>
+                  <output id="oversized-count" aria-label="Oversized parts">0</output>
                 </div>
               </div>
             </div>

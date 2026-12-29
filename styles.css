@@ -463,8 +463,8 @@ h1 {
   left: 0.5rem;
   display: grid;
   height: 2.2rem;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
 }
 
 .sorting-bin {
@@ -472,21 +472,27 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.35rem 0.55rem;
+  padding: 0.3rem 0.4rem;
   border: 1px dashed #a78252;
   background: rgb(244 232 202 / 85%);
   color: #795c3e;
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   transition: background-color 160ms ease, border-color 160ms ease;
 }
 
-.sorting-bin-accepted.is-active {
+.sorting-bin-undersized.is-active {
+  border-color: #9a7045;
+  background: #f1e1c1;
+  color: #704b2b;
+}
+
+.sorting-bin-aligned.is-active {
   border-color: #4c652d;
   background: #e4edcf;
   color: #405728;
 }
 
-.sorting-bin-rejected.is-active {
+.sorting-bin-oversized.is-active {
   border-color: #9a4f2e;
   background: #f2ddca;
   color: #813e27;

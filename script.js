@@ -11,10 +11,12 @@ const leftJaw = document.querySelector(".caliper-jaw-left");
 const rightJaw = document.querySelector(".caliper-jaw-right");
 const sortPartButton = document.getElementById("sort-part");
 const sortingStatus = document.getElementById("sorting-status");
-const acceptedBin = document.getElementById("accepted-bin");
-const rejectedBin = document.getElementById("rejected-bin");
-const acceptedCountOutput = document.getElementById("accepted-count");
-const rejectedCountOutput = document.getElementById("rejected-count");
+const undersizedBin = document.getElementById("undersized-bin");
+const alignedBin = document.getElementById("aligned-bin");
+const oversizedBin = document.getElementById("oversized-bin");
+const undersizedCountOutput = document.getElementById("undersized-count");
+const alignedCountOutput = document.getElementById("aligned-count");
+const oversizedCountOutput = document.getElementById("oversized-count");
 const comparisonStatus = document.getElementById("comparison-status");
 const acceptedRange = document.getElementById("accepted-range");
 const measurementDifference = document.getElementById("measurement-difference");
@@ -33,10 +35,12 @@ if (
   !(rightJaw instanceof HTMLElement) ||
   !(sortPartButton instanceof HTMLButtonElement) ||
   !(sortingStatus instanceof HTMLElement) ||
-  !(acceptedBin instanceof HTMLElement) ||
-  !(rejectedBin instanceof HTMLElement) ||
-  !(acceptedCountOutput instanceof HTMLOutputElement) ||
-  !(rejectedCountOutput instanceof HTMLOutputElement) ||
+  !(undersizedBin instanceof HTMLElement) ||
+  !(alignedBin instanceof HTMLElement) ||
+  !(oversizedBin instanceof HTMLElement) ||
+  !(undersizedCountOutput instanceof HTMLOutputElement) ||
+  !(alignedCountOutput instanceof HTMLOutputElement) ||
+  !(oversizedCountOutput instanceof HTMLOutputElement) ||
   !(comparisonStatus instanceof HTMLElement) ||
   !(acceptedRange instanceof HTMLOutputElement) ||
   !(measurementDifference instanceof HTMLOutputElement) ||
@@ -56,8 +60,9 @@ const partAppearances = [
 ];
 const minimumGeneratedWidthTenths = 50;
 const maximumGeneratedWidthTenths = 950;
-let acceptedCount = 0;
-let rejectedCount = 0;
+let undersizedCount = 0;
+let alignedCount = 0;
+let oversizedCount = 0;
 
 function getMeasurementFraction(measurement) {
   return (measurement - minimumMeasurement) / (maximumMeasurement - minimumMeasurement);
@@ -232,26 +237,40 @@ function sortPart() {
   const differenceSteps = Math.round((jawSpacing - partWidth) / measurementStep);
   const toleranceSteps = Math.round(tolerance / measurementStep);
   const collidesWithJaw = detectPartCollisions();
-  const accepted = Math.abs(differenceSteps) <= toleranceSteps && !collidesWithJaw;
+  const category = collidesWithJaw || differenceSteps < -toleranceSteps
+    ? "undersized"
+    : differenceSteps > toleranceSteps
+      ? "oversized"
+      : "aligned";
+  const targetBin =
+    category === "undersized"
+      ? undersizedBin
+      : category === "oversized"
+        ? oversizedBin
+        : alignedBin;
 
   sortPartButton.disabled = true;
-  acceptedBin.classList.toggle("is-active", accepted);
-  rejectedBin.classList.toggle("is-active", !accepted);
+  undersizedBin.classList.toggle("is-active", category === "undersized");
+  alignedBin.classList.toggle("is-active", category === "aligned");
+  oversizedBin.classList.toggle("is-active", category === "oversized");
 
-  if (accepted) {
-    acceptedCount += 1;
-    acceptedCountOutput.value = String(acceptedCount);
-    sortingStatus.textContent = "Accepted — the part passed between the jaws within tolerance.";
-    animatePartToBin(acceptedBin);
-    return;
+  if (category === "undersized") {
+    undersizedCount += 1;
+    undersizedCountOutput.value = String(undersizedCount);
+    sortingStatus.textContent = collidesWithJaw
+      ? "Sorted as undersized — the part collided with a jaw."
+      : "Sorted as undersized — measured width is below tolerance.";
+  } else if (category === "oversized") {
+    oversizedCount += 1;
+    oversizedCountOutput.value = String(oversizedCount);
+    sortingStatus.textContent = "Sorted as oversized — measured width is above tolerance.";
+  } else {
+    alignedCount += 1;
+    alignedCountOutput.value = String(alignedCount);
+    sortingStatus.textContent = "Sorted as aligned — measured width is within tolerance.";
   }
 
-  rejectedCount += 1;
-  rejectedCountOutput.value = String(rejectedCount);
-  sortingStatus.textContent = collidesWithJaw
-    ? "Rejected — the part collided with a caliper jaw."
-    : "Rejected — the jaw spacing is outside tolerance.";
-  animatePartToBin(rejectedBin);
+  animatePartToBin(targetBin);
 }
 
 function generatePart() {
@@ -265,8 +284,9 @@ function generatePart() {
   measuredPart.getAnimations().forEach((animation) => animation.cancel());
   measuredPart.classList.remove("is-sorted");
   sortPartButton.disabled = true;
-  acceptedBin.classList.remove("is-active");
-  rejectedBin.classList.remove("is-active");
+  undersizedBin.classList.remove("is-active");
+  alignedBin.classList.remove("is-active");
+  oversizedBin.classList.remove("is-active");
 
   do {
     const widthInTenths =
