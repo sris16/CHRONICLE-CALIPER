@@ -301,8 +301,8 @@ h1 {
 .measured-object {
   position: absolute;
   top: 3.85rem;
-  left: var(--jaw-left);
-  width: var(--jaw-gap);
+  left: var(--part-left);
+  width: var(--part-width);
   height: 2.2rem;
   border: 1px solid #805231;
   background: linear-gradient(135deg, #c37e42, #e0ae66 52%, #b96e3c);
@@ -406,6 +406,90 @@ h1 {
   font-style: italic;
 }
 
+.part-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #b99d71;
+}
+
+.part-width-entry label {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: #49311f;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.part-width-input {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #795c3e;
+  font-family: "Courier New", monospace;
+}
+
+#part-width-control {
+  width: 7rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #98734e;
+  border-radius: 0;
+  background: #fff7e3;
+  color: #49311f;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+#part-width-control:focus-visible {
+  outline: 2px solid #805231;
+  outline-offset: 2px;
+}
+
+.part-width-entry p {
+  margin: 0.4rem 0 0;
+  color: #795c3e;
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+.comparison-result {
+  min-width: 13rem;
+  text-align: right;
+}
+
+.comparison-label {
+  color: #795c3e;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#comparison-status {
+  margin: 0.35rem 0 0;
+  color: #805231;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+#comparison-status[data-state="match"] {
+  color: #4c652d;
+}
+
+#comparison-status[data-state="wide"] {
+  color: #9a4f2e;
+}
+
+.difference-line {
+  margin: 0.25rem 0 0;
+  color: #795c3e;
+  font-family: "Courier New", monospace;
+  font-size: 0.8rem;
+}
+
 @media (max-width: 480px) {
   body::before {
     inset: 0.35rem;
@@ -437,4 +521,14 @@ h1 {
     margin-top: 1.25rem;
   }
 
+  .part-check {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .comparison-result {
+    min-width: 0;
+    text-align: left;
+  }
 }

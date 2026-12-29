@@ -2,34 +2,89 @@
 
 const measurementControl = document.getElementById("measurement-control");
 const measurementReadout = document.getElementById("measurement-readout");
+const partWidthControl = document.getElementById("part-width-control");
+const comparisonStatus = document.getElementById("comparison-status");
+const measurementDifference = document.getElementById("measurement-difference");
 const caliperStage = document.getElementById("caliper-stage");
 const jawTravelPercent = 76;
 
 if (
   !(measurementControl instanceof HTMLInputElement) ||
   !(measurementReadout instanceof HTMLOutputElement) ||
+  !(partWidthControl instanceof HTMLInputElement) ||
+  !(comparisonStatus instanceof HTMLElement) ||
+  !(measurementDifference instanceof HTMLOutputElement) ||
   !(caliperStage instanceof HTMLElement)
 ) {
-  throw new Error("The caliper measurement controls are missing from the page.");
+  throw new Error("The caliper measurement or comparison controls are missing from the page.");
 }
 
 const minimumMeasurement = Number(measurementControl.min);
 const maximumMeasurement = Number(measurementControl.max);
 const measurementStep = Number(measurementControl.step);
 
+function getMeasurementFraction(measurement) {
+  return (measurement - minimumMeasurement) / (maximumMeasurement - minimumMeasurement);
+}
+
+function updateComparison() {
+  const partWidth = partWidthControl.valueAsNumber;
+  if (
+    !partWidthControl.validity.valid ||
+    !Number.isFinite(partWidth) ||
+    partWidth < minimumMeasurement ||
+    partWidth > maximumMeasurement
+  ) {
+    comparisonStatus.textContent = "Enter a valid part width from 0 to 100 mm";
+    comparisonStatus.dataset.state = "invalid";
+    measurementDifference.value = "—";
+    return;
+  }
+
+  const jawSpacing = Number(measurementControl.value);
+  const difference = jawSpacing - partWidth;
+  measurementDifference.value = `${difference > 0 ? "+" : ""}${difference.toFixed(1)} mm`;
+
+  if (Math.abs(difference) < measurementStep / 2) {
+    comparisonStatus.textContent = "Jaws match the part width";
+    comparisonStatus.dataset.state = "match";
+  } else if (difference > 0) {
+    comparisonStatus.textContent = `Jaws are ${difference.toFixed(1)} mm too wide`;
+    comparisonStatus.dataset.state = "wide";
+  } else {
+    comparisonStatus.textContent = `Jaws are ${Math.abs(difference).toFixed(1)} mm too narrow`;
+    comparisonStatus.dataset.state = "narrow";
+  }
+}
+
+function updatePartWidth() {
+  const partWidth = partWidthControl.valueAsNumber;
+  if (
+    !partWidthControl.validity.valid ||
+    !Number.isFinite(partWidth) ||
+    partWidth < minimumMeasurement ||
+    partWidth > maximumMeasurement
+  ) {
+    updateComparison();
+    return;
+  }
+
+  const partWidthPercent = getMeasurementFraction(partWidth) * jawTravelPercent;
+  caliperStage.style.setProperty("--part-left", `${50 - partWidthPercent / 2}%`);
+  caliperStage.style.setProperty("--part-width", `${partWidthPercent}%`);
+  updateComparison();
+}
+
 function updateMeasurement() {
   const measurement = Number(measurementControl.value);
-  const jawGap =
-    ((measurement - minimumMeasurement) / (maximumMeasurement - minimumMeasurement)) *
-    jawTravelPercent;
-  const jawLeft = 50 - jawGap / 2;
-  const jawRight = 50 + jawGap / 2;
+  const jawGap = getMeasurementFraction(measurement) * jawTravelPercent;
 
   measurementReadout.value = measurement.toFixed(1);
   measurementControl.setAttribute("aria-valuetext", `${measurement.toFixed(1)} millimeters`);
-  caliperStage.style.setProperty("--jaw-left", `${jawLeft}%`);
-  caliperStage.style.setProperty("--jaw-right", `${jawRight}%`);
+  caliperStage.style.setProperty("--jaw-left", `${50 - jawGap / 2}%`);
+  caliperStage.style.setProperty("--jaw-right", `${50 + jawGap / 2}%`);
   caliperStage.style.setProperty("--jaw-gap", `${jawGap}%`);
+  updateComparison();
 }
 
 function setMeasurement(value) {
@@ -117,9 +172,11 @@ function handlePointerEnd(event) {
 }
 
 measurementControl.addEventListener("input", updateMeasurement);
+partWidthControl.addEventListener("input", updatePartWidth);
 measurementControl.addEventListener("keydown", handleMeasurementKeydown);
 caliperStage.addEventListener("pointerdown", handlePointerDown);
 caliperStage.addEventListener("pointermove", handlePointerMove);
 caliperStage.addEventListener("pointerup", handlePointerEnd);
 caliperStage.addEventListener("pointercancel", handlePointerEnd);
+updatePartWidth();
 updateMeasurement();

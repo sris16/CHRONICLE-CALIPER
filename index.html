@@ -36,7 +36,7 @@
                 <h2>Adjust the caliper</h2>
               </div>
               <div class="measurement-display">
-                <span class="measurement-label">Measurement</span>
+                <span class="measurement-label">Jaw spacing</span>
                 <output id="measurement-readout" for="measurement-control" aria-live="polite">0.0</output>
                 <span class="measurement-unit">mm</span>
               </div>
@@ -69,7 +69,7 @@
             </div>
 
             <div class="measurement-control">
-              <label for="measurement-control">Set the part width between the jaws</label>
+              <label for="measurement-control">Adjust jaw spacing</label>
               <div class="range-row">
                 <span aria-hidden="true">0</span>
                 <input
@@ -79,7 +79,7 @@
                   max="100"
                   step="0.1"
                   value="0"
-                  aria-label="Part width between caliper jaws in millimeters"
+                  aria-label="Jaw spacing in millimeters"
                   aria-valuetext="0.0 millimeters"
                 />
                 <span aria-hidden="true">100 mm</span>
@@ -87,6 +87,39 @@
               <p class="control-hint">
                 Drag the scale or either jaw; arrows adjust by 0.1 mm and Page Up/Down by 1 mm.
               </p>
+            </div>
+
+            <div class="part-check">
+              <div class="part-width-entry">
+                <label for="part-width-control">Incoming part width</label>
+                <div class="part-width-input">
+                  <input
+                    id="part-width-control"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    value="32.5"
+                    inputmode="decimal"
+                    required
+                    aria-describedby="part-width-hint"
+                  />
+                  <span>mm</span>
+                </div>
+                <p id="part-width-hint">Enter the part's specified width to compare it.</p>
+              </div>
+              <div class="comparison-result">
+                <span class="comparison-label">Comparison</span>
+                <p id="comparison-status" data-state="narrow" aria-live="polite">
+                  Jaws are 32.5 mm too narrow
+                </p>
+                <p class="difference-line">
+                  Difference:
+                  <output id="measurement-difference" for="measurement-control part-width-control">
+                    -32.5 mm
+                  </output>
+                </p>
+              </div>
             </div>
           </div>
         </section>
