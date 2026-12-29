@@ -99,13 +99,13 @@ function updateComparison() {
   measurementDifference.value = `${difference > 0 ? "+" : ""}${difference.toFixed(1)} mm`;
 
   if (Math.abs(differenceSteps) <= toleranceSteps) {
-    comparisonStatus.textContent = "Within tolerance — correctly aligned";
+    comparisonStatus.textContent = `Correct — within ±${tolerance.toFixed(1)} mm tolerance`;
     comparisonStatus.dataset.state = "match";
   } else if (difference > 0) {
-    comparisonStatus.textContent = `Out of tolerance — jaws are ${difference.toFixed(1)} mm too wide`;
+    comparisonStatus.textContent = `Incorrect measurement — jaws are ${difference.toFixed(1)} mm too wide`;
     comparisonStatus.dataset.state = "wide";
   } else {
-    comparisonStatus.textContent = `Out of tolerance — jaws are ${Math.abs(difference).toFixed(1)} mm too narrow`;
+    comparisonStatus.textContent = `Incorrect measurement — jaws are ${Math.abs(difference).toFixed(1)} mm too narrow`;
     comparisonStatus.dataset.state = "narrow";
   }
 }
