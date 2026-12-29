@@ -7,6 +7,7 @@ const toleranceControl = document.getElementById("tolerance-control");
 const generatePartButton = document.getElementById("generate-part");
 const lessonStatus = document.getElementById("lesson-status");
 const lessonPartButtons = [...document.querySelectorAll(".lesson-part-button")];
+const lessonSteps = [...document.querySelectorAll(".tutorial-step")];
 const measuredPart = document.getElementById("measured-part");
 const partKind = document.getElementById("part-kind");
 const leftJaw = document.querySelector(".caliper-jaw-left");
@@ -39,6 +40,8 @@ if (
   !(lessonStatus instanceof HTMLElement) ||
   lessonPartButtons.length !== 3 ||
   lessonPartButtons.some((button) => !(button instanceof HTMLButtonElement)) ||
+  lessonSteps.length !== 3 ||
+  lessonSteps.some((step) => !(step instanceof HTMLElement)) ||
   !(measuredPart instanceof HTMLElement) ||
   !(partKind instanceof HTMLElement) ||
   !(leftJaw instanceof HTMLElement) ||
@@ -88,6 +91,9 @@ let oversizedCount = 0;
 let playerScore = 0;
 let pressureStartedAt = null;
 let pressureTimer = null;
+let activeLessonPartIndex = 0;
+let lessonSorted = false;
+let lessonRetryCategory = null;
 
 function updatePressure() {
   if (pressureStartedAt === null) {
@@ -176,8 +182,89 @@ function updateComparison() {
   }
 }
 
+function updateLessonInstructions() {
+  if (activeLessonPartIndex === null) {
+    lessonSteps.forEach((step) => {
+      step.classList.remove("is-current", "is-complete");
+      step.removeAttribute("aria-current");
+    });
+    return;
+  }
+
+  const lessonPart = levelOneParts[activeLessonPartIndex];
+  const jawSpacing = Number(measurementControl.value);
+  const jawAdjusted = jawSpacing > minimumMeasurement;
+  const readingMatches = comparisonStatus.dataset.state === "match";
+  const currentStep = lessonSorted
+    ? -1
+    : lessonRetryCategory !== null
+      ? readingMatches
+        ? 2
+        : jawAdjusted
+          ? 1
+          : 0
+      : !jawAdjusted
+        ? 0
+        : readingMatches
+          ? 2
+          : 1;
+  const completedSteps = lessonSorted
+    ? lessonSteps.length
+    : readingMatches
+      ? 2
+      : jawAdjusted
+        ? 1
+        : 0;
+
+  lessonSteps.forEach((step, index) => {
+    step.classList.toggle("is-current", index === currentStep);
+    step.classList.toggle("is-complete", index < completedSteps);
+    if (index === currentStep) {
+      step.setAttribute("aria-current", "step");
+    } else {
+      step.removeAttribute("aria-current");
+    }
+  });
+
+  if (lessonSorted) {
+    lessonStatus.textContent =
+      `Sample ${activeLessonPartIndex + 1} complete. Choose another fixed sample to continue practicing.`;
+  } else if (lessonRetryCategory !== null) {
+    lessonStatus.textContent = readingMatches
+      ? `Step 3 of 3: this sample sorted as ${lessonRetryCategory}. Select it again to retry the sort.`
+      : `Step ${currentStep + 1} of 3: this sample sorted as ${lessonRetryCategory}. ` +
+        `Select it again, then adjust the jaws to ${lessonPart.width.toFixed(1)} mm.`;
+  } else if (!jawAdjusted) {
+    lessonStatus.textContent =
+      `Step 1 of 3: adjust the jaws from zero toward the sample width of ${lessonPart.width.toFixed(1)} mm.`;
+  } else if (!readingMatches) {
+    lessonStatus.textContent =
+      `Step 2 of 3: read ${measurementReadout.value} mm; adjust until it is within ` +
+      `±${toleranceControl.value} mm of ${lessonPart.width.toFixed(1)} mm.`;
+  } else {
+    lessonStatus.textContent =
+      `Step 3 of 3: the reading matches ${lessonPart.width.toFixed(1)} mm. Sort the part to finish this sample.`;
+  }
+}
+
+function returnToFreePlay() {
+  activeLessonPartIndex = null;
+  lessonSorted = false;
+  lessonRetryCategory = null;
+  lessonPartButtons.forEach((button) => button.setAttribute("aria-pressed", "false"));
+  lessonStatus.textContent = "Custom-width sample loaded. Choose a fixed sample to return to Level 1.";
+  updateLessonInstructions();
+}
+
 function updatePartWidth() {
   const partWidth = partWidthControl.valueAsNumber;
+  if (
+    activeLessonPartIndex !== null &&
+    partWidth !== levelOneParts[activeLessonPartIndex].width
+  ) {
+    returnToFreePlay();
+  }
+
   if (
     !partWidthControl.validity.valid ||
     !Number.isFinite(partWidth) ||
@@ -192,10 +279,12 @@ function updatePartWidth() {
   caliperStage.style.setProperty("--part-left", `${50 - partWidthPercent / 2}%`);
   caliperStage.style.setProperty("--part-width", `${partWidthPercent}%`);
   updateComparison();
+  updateLessonInstructions();
 }
 
 function updateTolerance() {
   updateComparison();
+  updateLessonInstructions();
 }
 
 function animatePartArrival() {
@@ -309,12 +398,12 @@ function loadLessonPart(index) {
   }
 
   startPressureTimer();
+  activeLessonPartIndex = index;
+  lessonSorted = false;
+  lessonRetryCategory = null;
   lessonPartButtons.forEach((button, buttonIndex) => {
     button.setAttribute("aria-pressed", String(buttonIndex === index));
   });
-  lessonStatus.textContent =
-    `Sample ${index + 1} of ${levelOneParts.length} selected: ` +
-    `set the jaws to ${lessonPart.width.toFixed(1)} mm, then sort.`;
   presentPart(lessonPart, lessonPart.width, `${lessonPart.label} is traveling toward the jaws.`);
 }
 
@@ -371,6 +460,12 @@ function sortPart() {
     sortingStatus.textContent = `Sorted as aligned — +${pointsPerAlignedPart} points. Total: ${playerScore}.`;
   }
 
+  if (activeLessonPartIndex !== null) {
+    lessonSorted = category === "aligned";
+    lessonRetryCategory = lessonSorted ? null : category;
+    updateLessonInstructions();
+  }
+
   animatePartToBin(targetBin);
 }
 
@@ -391,8 +486,7 @@ function generatePart() {
     generatedWidth = widthInTenths / 10;
   } while (generatedWidth === currentWidth);
 
-  lessonPartButtons.forEach((button) => button.setAttribute("aria-pressed", "false"));
-  lessonStatus.textContent = "Free-play sample loaded. Choose a fixed sample to return to Level 1.";
+  returnToFreePlay();
   presentPart(appearance, generatedWidth, `${appearance.label} is traveling toward the jaws.`);
 }
 
@@ -406,6 +500,7 @@ function updateMeasurement() {
   caliperStage.style.setProperty("--jaw-right", `${50 + jawGap / 2}%`);
   caliperStage.style.setProperty("--jaw-gap", `${jawGap}%`);
   updateComparison();
+  updateLessonInstructions();
 }
 
 function setMeasurement(value) {
@@ -519,3 +614,4 @@ caliperStage.addEventListener("pointerup", handlePointerEnd);
 caliperStage.addEventListener("pointercancel", handlePointerEnd);
 updatePartWidth();
 updateMeasurement();
+updateLessonInstructions();
