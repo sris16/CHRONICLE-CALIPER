@@ -55,6 +55,13 @@
               </span>
             </div>
           </div>
+          <div class="game-controls" role="group" aria-label="Game controls">
+            <button id="pause-game" type="button" aria-keyshortcuts="P" aria-pressed="false">
+              Pause
+            </button>
+            <button id="restart-game" type="button" aria-keyshortcuts="R">Restart</button>
+            <span class="game-control-hint">P pause · Escape resume · R restart</span>
+          </div>
         </div>
 
         <section class="game-board" aria-label="Caliper measurement interface">
@@ -518,6 +525,23 @@
       <div class="completion-actions">
         <button id="restart-level-two" type="button">Replay Level 2</button>
         <button id="return-level-one-from-result" type="button">Return to Level 1</button>
+      </div>
+    </dialog>
+
+    <dialog
+      class="level-completion pause-dialog"
+      id="pause-dialog"
+      aria-labelledby="pause-title"
+      aria-describedby="pause-description"
+    >
+      <div class="completion-ornament" aria-hidden="true">CHRONICLE · CALIPER</div>
+      <span class="completion-seal" aria-hidden="true">Ⅱ</span>
+      <p class="tutorial-level">Game paused</p>
+      <h2 id="pause-title">Take a moment</h2>
+      <p id="pause-description">The ink timer and incoming parts are paused.</p>
+      <div class="completion-actions">
+        <button id="resume-game" type="button" aria-keyshortcuts="P Escape">Resume</button>
+        <button id="restart-from-pause" type="button" aria-keyshortcuts="R">Restart level</button>
       </div>
     </dialog>
   </body>

@@ -143,6 +143,39 @@ h1 {
     #ead9b4;
 }
 
+.game-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.game-controls button {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #795735;
+  border-radius: 0;
+  background: #f1e3c1;
+  color: #49311f;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.game-controls button:hover {
+  background: #dfc497;
+}
+
+.game-controls button:focus-visible {
+  outline: 2px solid #805231;
+  outline-offset: 2px;
+}
+
+.game-control-hint {
+  color: #795c3e;
+  font-size: 0.7rem;
+}
+
 .hud-item {
   min-width: 5rem;
 }
@@ -908,6 +941,10 @@ h1 {
   color: #38291f;
   box-shadow: 0 1.25rem 4rem rgb(25 16 9 / 40%), inset 0 0 0 5px rgb(121 87 53 / 10%);
   text-align: center;
+}
+
+.pause-dialog .completion-seal {
+  border-color: #795735;
 }
 
 .level-completion::backdrop {

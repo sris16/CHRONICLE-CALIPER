@@ -52,6 +52,11 @@ const pressureFill = document.getElementById("pressure-fill");
 const pressureValue = document.getElementById("pressure-value");
 const pressureTime = document.getElementById("pressure-time");
 const pressureState = document.getElementById("pressure-state");
+const pauseGameButton = document.getElementById("pause-game");
+const restartGameButton = document.getElementById("restart-game");
+const pauseDialog = document.getElementById("pause-dialog");
+const resumeGameButton = document.getElementById("resume-game");
+const restartFromPauseButton = document.getElementById("restart-from-pause");
 const comparisonStatus = document.getElementById("comparison-status");
 const acceptedRange = document.getElementById("accepted-range");
 const measurementDifference = document.getElementById("measurement-difference");
@@ -115,6 +120,11 @@ if (
   !(pressureValue instanceof HTMLOutputElement) ||
   !(pressureTime instanceof HTMLOutputElement) ||
   !(pressureState instanceof HTMLElement) ||
+  !(pauseGameButton instanceof HTMLButtonElement) ||
+  !(restartGameButton instanceof HTMLButtonElement) ||
+  !(pauseDialog instanceof HTMLDialogElement) ||
+  !(resumeGameButton instanceof HTMLButtonElement) ||
+  !(restartFromPauseButton instanceof HTMLButtonElement) ||
   !(comparisonStatus instanceof HTMLElement) ||
   !(acceptedRange instanceof HTMLOutputElement) ||
   !(measurementDifference instanceof HTMLOutputElement) ||
@@ -160,6 +170,8 @@ let playerScore = 0;
 let pressureStartedAt = null;
 let pressureTimer = null;
 let pressureDuration = levelOnePressureDuration;
+let isPaused = false;
+let pauseStartedAt = null;
 let activeLessonPartIndex = 0;
 let lessonSorted = false;
 let lessonRetryCategory = null;
@@ -170,7 +182,7 @@ const levelTwoCounts = [0, 0, 0, 0, 0];
 const completedLessonParts = new Set();
 
 function updatePressure() {
-  if (pressureStartedAt === null) {
+  if (pressureStartedAt === null || isPaused) {
     return;
   }
 
@@ -211,7 +223,7 @@ function updatePressure() {
 }
 
 function startPressureTimer() {
-  if (pressureStartedAt !== null) {
+  if (isPaused || pressureStartedAt !== null) {
     return;
   }
 
@@ -229,6 +241,82 @@ function restartPressureTimer() {
 
   pressureStartedAt = null;
   startPressureTimer();
+}
+
+function setElementAnimationsPaused(element, paused) {
+  element.getAnimations().forEach((animation) => {
+    if (
+      paused &&
+      (animation.playState === "running" || animation.playState === "pending")
+    ) {
+      animation.pause();
+    } else if (!paused && animation.playState === "paused") {
+      animation.play();
+    }
+  });
+}
+
+function updatePauseButton() {
+  pauseGameButton.textContent = isPaused ? "Resume" : "Pause";
+  pauseGameButton.setAttribute("aria-pressed", String(isPaused));
+}
+
+function resetPauseState() {
+  isPaused = false;
+  pauseStartedAt = null;
+  if (pauseDialog.open) {
+    pauseDialog.close();
+  }
+  updatePauseButton();
+}
+
+function pauseGame() {
+  if (
+    isPaused ||
+    levelCompletionDialog.open ||
+    levelTwoResultDialog.open ||
+    levelTwoFinished
+  ) {
+    return;
+  }
+
+  updatePressure();
+  if (levelTwoFinished) {
+    return;
+  }
+
+  isPaused = true;
+  pauseStartedAt = performance.now();
+  if (pressureTimer !== null) {
+    window.clearInterval(pressureTimer);
+    pressureTimer = null;
+  }
+  setElementAnimationsPaused(measuredPart, true);
+  levelTwoLaneControllers.forEach((lane) => lane.setPaused(true));
+  updatePauseButton();
+  pauseDialog.showModal();
+  resumeGameButton.focus();
+}
+
+function resumeGame() {
+  if (!isPaused) {
+    return;
+  }
+
+  if (pressureStartedAt !== null && pauseStartedAt !== null) {
+    pressureStartedAt += performance.now() - pauseStartedAt;
+  }
+  isPaused = false;
+  pauseStartedAt = null;
+  if (pauseDialog.open) {
+    pauseDialog.close();
+  }
+  setElementAnimationsPaused(measuredPart, false);
+  levelTwoLaneControllers.forEach((lane) => lane.setPaused(false));
+  updatePauseButton();
+  if (pressureStartedAt !== null && !levelTwoFinished) {
+    pressureTimer = window.setInterval(updatePressure, 250);
+  }
 }
 
 function getPressureProgress() {
@@ -438,7 +526,16 @@ function continueToFreePlay() {
 }
 
 function restartLevel() {
+  resetPauseState();
   levelCompletionDialog.close();
+  restartPressureTimer();
+  undersizedCount = 0;
+  alignedCount = 0;
+  oversizedCount = 0;
+  undersizedCountOutput.value = "0";
+  alignedCountOutput.value = "0";
+  oversizedCountOutput.value = "0";
+  allSortingBins.forEach((bin) => bin.classList.remove("is-active"));
   completedLessonParts.clear();
   levelCompletionShown = false;
   updateLessonCompletionProgress();
@@ -447,6 +544,19 @@ function restartLevel() {
   updateMeasurement();
   loadLessonPart(0);
   measurementControl.focus();
+}
+
+function restartCurrentLevel() {
+  resetPauseState();
+  if (isLevelTwo) {
+    if (levelTwoResultDialog.open) {
+      levelTwoResultDialog.close();
+    }
+    enterLevelTwo();
+    return;
+  }
+
+  restartLevel();
 }
 
 function setLevelTwoMode(enabled) {
@@ -465,6 +575,7 @@ function setLevelTwoMode(enabled) {
 }
 
 function enterLevelTwo() {
+  resetPauseState();
   levelCompletionDialog.close();
   if (levelTwoResultDialog.open) {
     levelTwoResultDialog.close();
@@ -485,6 +596,8 @@ function enterLevelTwo() {
 }
 
 function returnToLevelOne() {
+  resetPauseState();
+  levelTwoFinished = false;
   setLevelTwoMode(false);
   restartPressureTimer();
   loadLessonPart(0);
@@ -1100,7 +1213,7 @@ function createLevelTwoLane(root, laneLetter) {
     sortButton.disabled = disabled;
     mirrorSwitchButton.disabled = disabled;
     if (disabled) {
-      part.getAnimations().forEach((animation) => animation.pause());
+      setElementAnimationsPaused(part, true);
     }
   }
 
@@ -1133,6 +1246,9 @@ function createLevelTwoLane(root, laneLetter) {
     },
     setFinished(disabled) {
       setControlsDisabled(disabled);
+    },
+    setPaused(paused) {
+      setElementAnimationsPaused(part, paused);
     },
   };
 }
@@ -1358,6 +1474,49 @@ function handleMeasurementKeydown(event) {
   setMeasurement(nextMeasurement);
 }
 
+function isTextEntryTarget(target) {
+  return (
+    target instanceof Element &&
+    target.closest('input[type="text"], textarea, [contenteditable="true"]') !== null
+  );
+}
+
+function handleGameShortcuts(event) {
+  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) {
+    return;
+  }
+
+  if (event.key === "Escape" && isPaused) {
+    event.preventDefault();
+    resumeGame();
+    return;
+  }
+
+  const key = event.key.toLowerCase();
+  const aDialogIsOpen =
+    pauseDialog.open || levelCompletionDialog.open || levelTwoResultDialog.open;
+  if (
+    key === "r" &&
+    (aDialogIsOpen || !isTextEntryTarget(event.target))
+  ) {
+    event.preventDefault();
+    restartCurrentLevel();
+    return;
+  }
+
+  if (key !== "p" || levelCompletionDialog.open || levelTwoResultDialog.open) {
+    return;
+  }
+  if (pauseDialog.open || !isTextEntryTarget(event.target)) {
+    event.preventDefault();
+    if (isPaused) {
+      resumeGame();
+    } else {
+      pauseGame();
+    }
+  }
+}
+
 function handlePointerDown(event) {
   if (
     !event.isPrimary ||
@@ -1418,7 +1577,7 @@ lessonPartButtons.forEach((button) => {
 });
 sortPartButton.addEventListener("click", sortPart);
 continueFreePlayButton.addEventListener("click", continueToFreePlay);
-restartLevelButton.addEventListener("click", restartLevel);
+restartLevelButton.addEventListener("click", restartCurrentLevel);
 enterLevelTwoButton.addEventListener("click", enterLevelTwo);
 levelTwoEntryButton.addEventListener("click", enterLevelTwo);
 returnLevelOneButton.addEventListener("click", returnToLevelOne);
@@ -1431,6 +1590,21 @@ returnLevelOneFromResultButton.addEventListener("click", () => {
   returnToLevelOne();
 });
 levelTwoResultDialog.addEventListener("cancel", (event) => event.preventDefault());
+pauseGameButton.addEventListener("click", () => {
+  if (isPaused) {
+    resumeGame();
+  } else {
+    pauseGame();
+  }
+});
+restartGameButton.addEventListener("click", restartCurrentLevel);
+resumeGameButton.addEventListener("click", resumeGame);
+restartFromPauseButton.addEventListener("click", restartCurrentLevel);
+pauseDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  resumeGame();
+});
+document.addEventListener("keydown", handleGameShortcuts);
 measurementControl.addEventListener("keydown", handleMeasurementKeydown);
 caliperStage.addEventListener("pointerdown", handlePointerDown);
 caliperStage.addEventListener("pointermove", handlePointerMove);
