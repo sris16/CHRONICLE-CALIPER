@@ -9,8 +9,32 @@
     <script src="script.js" defer></script>
   </head>
   <body>
-    <main>
-      <h1>Chronicle Caliper</h1>
+    <main class="game-shell">
+      <header class="page-header">
+        <p class="eyebrow">A game experience</p>
+        <h1>Chronicle Caliper</h1>
+        <p class="page-description">Your next challenge starts here.</p>
+      </header>
+
+      <section class="game-panel" aria-label="Game">
+        <div class="game-hud" aria-label="Game information">
+          <div class="hud-item">
+            <span class="hud-label">Status</span>
+            <p class="hud-value" id="game-status" aria-live="polite">Ready</p>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Score</span>
+            <p class="hud-value" id="game-score">0</p>
+          </div>
+        </div>
+
+        <section class="game-board" aria-label="Game area">
+          <div class="board-placeholder">
+            <span class="board-mark" aria-hidden="true">+</span>
+            <p>Your game will appear here</p>
+          </div>
+        </section>
+      </section>
     </main>
   </body>
 </html>
