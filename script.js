@@ -7,6 +7,14 @@ const toleranceControl = document.getElementById("tolerance-control");
 const generatePartButton = document.getElementById("generate-part");
 const measuredPart = document.getElementById("measured-part");
 const partKind = document.getElementById("part-kind");
+const leftJaw = document.querySelector(".caliper-jaw-left");
+const rightJaw = document.querySelector(".caliper-jaw-right");
+const sortPartButton = document.getElementById("sort-part");
+const sortingStatus = document.getElementById("sorting-status");
+const acceptedBin = document.getElementById("accepted-bin");
+const rejectedBin = document.getElementById("rejected-bin");
+const acceptedCountOutput = document.getElementById("accepted-count");
+const rejectedCountOutput = document.getElementById("rejected-count");
 const comparisonStatus = document.getElementById("comparison-status");
 const acceptedRange = document.getElementById("accepted-range");
 const measurementDifference = document.getElementById("measurement-difference");
@@ -21,6 +29,14 @@ if (
   !(generatePartButton instanceof HTMLButtonElement) ||
   !(measuredPart instanceof HTMLElement) ||
   !(partKind instanceof HTMLElement) ||
+  !(leftJaw instanceof HTMLElement) ||
+  !(rightJaw instanceof HTMLElement) ||
+  !(sortPartButton instanceof HTMLButtonElement) ||
+  !(sortingStatus instanceof HTMLElement) ||
+  !(acceptedBin instanceof HTMLElement) ||
+  !(rejectedBin instanceof HTMLElement) ||
+  !(acceptedCountOutput instanceof HTMLOutputElement) ||
+  !(rejectedCountOutput instanceof HTMLOutputElement) ||
   !(comparisonStatus instanceof HTMLElement) ||
   !(acceptedRange instanceof HTMLOutputElement) ||
   !(measurementDifference instanceof HTMLOutputElement) ||
@@ -40,6 +56,8 @@ const partAppearances = [
 ];
 const minimumGeneratedWidthTenths = 50;
 const maximumGeneratedWidthTenths = 950;
+let acceptedCount = 0;
+let rejectedCount = 0;
 
 function getMeasurementFraction(measurement) {
   return (measurement - minimumMeasurement) / (maximumMeasurement - minimumMeasurement);
@@ -111,11 +129,13 @@ function updateTolerance() {
 
 function animatePartArrival() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    sortPartButton.disabled = false;
+    sortingStatus.textContent = "Part is at the jaws. Adjust spacing, then sort.";
     return;
   }
 
   const travelDistance = caliperStage.clientWidth + measuredPart.getBoundingClientRect().width;
-  measuredPart.animate(
+  const animation = measuredPart.animate(
     [
       { transform: `translateX(-${travelDistance}px)`, opacity: 0 },
       { offset: 0.78, transform: "translateX(-0.75rem)", opacity: 1 },
@@ -127,6 +147,111 @@ function animatePartArrival() {
       fill: "none",
     },
   );
+  animation.addEventListener(
+    "finish",
+    () => {
+      sortPartButton.disabled = false;
+      sortingStatus.textContent = "Part is at the jaws. Adjust spacing, then sort.";
+    },
+    { once: true },
+  );
+}
+
+function animatePartToBin(bin) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    measuredPart.classList.add("is-sorted");
+    return;
+  }
+
+  const partBounds = measuredPart.getBoundingClientRect();
+  const binBounds = bin.getBoundingClientRect();
+  const horizontalTravel =
+    binBounds.left + binBounds.width / 2 - (partBounds.left + partBounds.width / 2);
+  const verticalTravel =
+    binBounds.top + binBounds.height / 2 - (partBounds.top + partBounds.height / 2);
+  const animation = measuredPart.animate(
+    [
+      { transform: "translate(0, 0) scale(1)", opacity: 1 },
+      {
+        transform: `translate(${horizontalTravel}px, ${verticalTravel}px) scale(0.22)`,
+        opacity: 0.6,
+      },
+    ],
+    {
+      duration: 700,
+      easing: "ease-in",
+      fill: "forwards",
+    },
+  );
+  animation.addEventListener(
+    "finish",
+    () => measuredPart.classList.add("is-sorted"),
+    { once: true },
+  );
+}
+
+function detectPartCollisions() {
+  const partBounds = measuredPart.getBoundingClientRect();
+  const leftJawBounds = leftJaw.getBoundingClientRect();
+  const rightJawBounds = rightJaw.getBoundingClientRect();
+  const stageBounds = caliperStage.getBoundingClientRect();
+  const tolerance = toleranceControl.valueAsNumber;
+  const tolerancePixels =
+    (tolerance / (maximumMeasurement - minimumMeasurement)) *
+    (jawTravelPercent / 100) *
+    stageBounds.width;
+  const collisionAllowance = tolerancePixels / 2;
+  const overlapsVertically =
+    partBounds.top < leftJawBounds.bottom && partBounds.bottom > leftJawBounds.top;
+  const hitsLeftJaw =
+    overlapsVertically &&
+    partBounds.left < leftJawBounds.right - collisionAllowance &&
+    partBounds.right > leftJawBounds.left;
+  const hitsRightJaw =
+    overlapsVertically &&
+    partBounds.right > rightJawBounds.left + collisionAllowance &&
+    partBounds.left < rightJawBounds.right;
+
+  return hitsLeftJaw || hitsRightJaw;
+}
+
+function sortPart() {
+  if (sortPartButton.disabled) {
+    return;
+  }
+
+  if (!partWidthControl.validity.valid || !toleranceControl.validity.valid) {
+    updateComparison();
+    sortingStatus.textContent = "Enter valid part width and tolerance values before sorting.";
+    return;
+  }
+
+  const partWidth = partWidthControl.valueAsNumber;
+  const jawSpacing = Number(measurementControl.value);
+  const tolerance = toleranceControl.valueAsNumber;
+  const differenceSteps = Math.round((jawSpacing - partWidth) / measurementStep);
+  const toleranceSteps = Math.round(tolerance / measurementStep);
+  const collidesWithJaw = detectPartCollisions();
+  const accepted = Math.abs(differenceSteps) <= toleranceSteps && !collidesWithJaw;
+
+  sortPartButton.disabled = true;
+  acceptedBin.classList.toggle("is-active", accepted);
+  rejectedBin.classList.toggle("is-active", !accepted);
+
+  if (accepted) {
+    acceptedCount += 1;
+    acceptedCountOutput.value = String(acceptedCount);
+    sortingStatus.textContent = "Accepted — the part passed between the jaws within tolerance.";
+    animatePartToBin(acceptedBin);
+    return;
+  }
+
+  rejectedCount += 1;
+  rejectedCountOutput.value = String(rejectedCount);
+  sortingStatus.textContent = collidesWithJaw
+    ? "Rejected — the part collided with a caliper jaw."
+    : "Rejected — the jaw spacing is outside tolerance.";
+  animatePartToBin(rejectedBin);
 }
 
 function generatePart() {
@@ -136,6 +261,12 @@ function generatePart() {
   const appearance = availableAppearances[Math.floor(Math.random() * availableAppearances.length)];
   const currentWidth = partWidthControl.valueAsNumber;
   let generatedWidth;
+
+  measuredPart.getAnimations().forEach((animation) => animation.cancel());
+  measuredPart.classList.remove("is-sorted");
+  sortPartButton.disabled = true;
+  acceptedBin.classList.remove("is-active");
+  rejectedBin.classList.remove("is-active");
 
   do {
     const widthInTenths =
@@ -150,6 +281,7 @@ function generatePart() {
   measuredPart.dataset.shape = appearance.shape;
   partKind.textContent = appearance.label;
   updatePartWidth();
+  sortingStatus.textContent = `${appearance.label} is traveling toward the jaws.`;
   animatePartArrival();
 }
 
@@ -225,7 +357,12 @@ function handleMeasurementKeydown(event) {
 }
 
 function handlePointerDown(event) {
-  if (!event.isPrimary || event.button !== 0) {
+  if (
+    !event.isPrimary ||
+    event.button !== 0 ||
+    !(event.target instanceof Element) ||
+    event.target.closest(".sorting-area")
+  ) {
     return;
   }
 
@@ -253,6 +390,7 @@ measurementControl.addEventListener("input", updateMeasurement);
 partWidthControl.addEventListener("input", updatePartWidth);
 toleranceControl.addEventListener("input", updateTolerance);
 generatePartButton.addEventListener("click", generatePart);
+sortPartButton.addEventListener("click", sortPart);
 measurementControl.addEventListener("keydown", handleMeasurementKeydown);
 caliperStage.addEventListener("pointerdown", handlePointerDown);
 caliperStage.addEventListener("pointermove", handlePointerMove);

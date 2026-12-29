@@ -72,6 +72,19 @@
               ></div>
               <div class="caliper-jaw caliper-jaw-left" aria-hidden="true"></div>
               <div class="caliper-jaw caliper-jaw-right" aria-hidden="true"></div>
+              <p class="sorting-status" id="sorting-status" aria-live="polite">
+                Part ready at the jaws; adjust spacing, then sort.
+              </p>
+              <div class="sorting-area" role="group" aria-label="Part sorting area">
+                <div class="sorting-bin sorting-bin-accepted" id="accepted-bin">
+                  <span>Within tolerance</span>
+                  <output id="accepted-count" aria-label="Accepted parts">0</output>
+                </div>
+                <div class="sorting-bin sorting-bin-rejected" id="rejected-bin">
+                  <span>Out of tolerance</span>
+                  <output id="rejected-count" aria-label="Rejected parts">0</output>
+                </div>
+              </div>
             </div>
 
             <div class="measurement-control">
@@ -93,6 +106,10 @@
               <p class="control-hint">
                 Drag the scale or either jaw; arrows adjust by 0.1 mm and Page Up/Down by 1 mm.
               </p>
+            </div>
+            <div class="sorting-controls">
+              <button id="sort-part" type="button">Sort part</button>
+              <span>Check the jaw fit before sending the part to a bin.</span>
             </div>
 
             <div class="part-check">
