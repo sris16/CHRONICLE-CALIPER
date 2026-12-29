@@ -244,9 +244,16 @@ h1 {
   background:
     radial-gradient(ellipse at 50% 0, rgb(255 252 234 / 90%), transparent 75%),
     #eadbb9;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
   --jaw-left: 50%;
   --jaw-right: 50%;
   --jaw-gap: 0%;
+}
+
+.caliper-stage.is-dragging {
+  cursor: grabbing;
 }
 
 .caliper-beam {
@@ -308,6 +315,7 @@ h1 {
   height: 5.55rem;
   background: linear-gradient(90deg, #85643d, #d4b77d 48%, #8b6941);
   box-shadow: 1px 1px 2px rgb(61 40 22 / 30%);
+  pointer-events: none;
 }
 
 .caliper-jaw-left {
