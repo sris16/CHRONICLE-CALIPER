@@ -16,6 +16,14 @@ const restartLevelButton = document.getElementById("restart-level");
 const enterLevelTwoButton = document.getElementById("enter-level-two");
 const levelTwoEntryButton = document.getElementById("enter-level-two-workshop");
 const returnLevelOneButton = document.getElementById("return-level-one");
+const levelTwoResultDialog = document.getElementById("level-two-result");
+const levelTwoResultOutcome = document.getElementById("level-two-result-outcome");
+const levelTwoResultTitle = document.getElementById("level-two-result-title");
+const levelTwoResultDescription = document.getElementById("level-two-result-description");
+const levelTwoResultAccuracy = document.getElementById("level-two-result-accuracy");
+const levelTwoResultScore = document.getElementById("level-two-result-score");
+const restartLevelTwoButton = document.getElementById("restart-level-two");
+const returnLevelOneFromResultButton = document.getElementById("return-level-one-from-result");
 const tutorialRoom = document.querySelector(".tutorial-room");
 const levelTwoBrief = document.getElementById("level-two-brief");
 const levelTwoLanesContainer = document.getElementById("level-two-lanes");
@@ -69,6 +77,14 @@ if (
   !(enterLevelTwoButton instanceof HTMLButtonElement) ||
   !(levelTwoEntryButton instanceof HTMLButtonElement) ||
   !(returnLevelOneButton instanceof HTMLButtonElement) ||
+  !(levelTwoResultDialog instanceof HTMLDialogElement) ||
+  !(levelTwoResultOutcome instanceof HTMLElement) ||
+  !(levelTwoResultTitle instanceof HTMLElement) ||
+  !(levelTwoResultDescription instanceof HTMLElement) ||
+  !(levelTwoResultAccuracy instanceof HTMLOutputElement) ||
+  !(levelTwoResultScore instanceof HTMLOutputElement) ||
+  !(restartLevelTwoButton instanceof HTMLButtonElement) ||
+  !(returnLevelOneFromResultButton instanceof HTMLButtonElement) ||
   !(tutorialRoom instanceof HTMLElement) ||
   !(levelTwoBrief instanceof HTMLElement) ||
   !(levelTwoLanesContainer instanceof HTMLElement) ||
@@ -136,6 +152,7 @@ const levelOnePressureDuration = 90_000;
 const levelTwoPressureDuration = 60_000;
 const levelTwoArrivalInitialDuration = 850;
 const levelTwoArrivalMinimumDuration = 500;
+const levelTwoAccurateSortsRequired = 3;
 let undersizedCount = 0;
 let alignedCount = 0;
 let oversizedCount = 0;
@@ -148,6 +165,7 @@ let lessonSorted = false;
 let lessonRetryCategory = null;
 let levelCompletionShown = false;
 let isLevelTwo = false;
+let levelTwoFinished = false;
 const levelTwoCounts = [0, 0, 0, 0, 0];
 const completedLessonParts = new Set();
 
@@ -181,9 +199,14 @@ function updatePressure() {
     stage.style.setProperty("--ink-opacity", String(1 - pressure * 0.82));
   });
 
-  if (pressurePercent === 100 && pressureTimer !== null) {
-    window.clearInterval(pressureTimer);
-    pressureTimer = null;
+  if (pressurePercent === 100) {
+    if (pressureTimer !== null) {
+      window.clearInterval(pressureTimer);
+      pressureTimer = null;
+    }
+    if (isLevelTwo) {
+      finishLevelTwo(false);
+    }
   }
 }
 
@@ -212,6 +235,33 @@ function getPressureProgress() {
   return pressureStartedAt === null
     ? 0
     : Math.min((performance.now() - pressureStartedAt) / pressureDuration, 1);
+}
+
+function finishLevelTwo(won) {
+  if (!isLevelTwo || levelTwoFinished) {
+    return;
+  }
+
+  levelTwoFinished = true;
+  if (pressureTimer !== null) {
+    window.clearInterval(pressureTimer);
+    pressureTimer = null;
+  }
+  levelTwoLaneControllers.forEach((lane) => lane.setFinished(true));
+
+  const accurateSortSummary = levelTwoLaneControllers
+    .map((lane, index) => `Lane ${String.fromCharCode(65 + index)} ` +
+      `${lane.getAccurateSortCount()}/${levelTwoAccurateSortsRequired}`)
+    .join("; ");
+  levelTwoResultDialog.dataset.result = won ? "victory" : "defeat";
+  levelTwoResultOutcome.textContent = won ? "Victory" : "Defeat";
+  levelTwoResultTitle.textContent = won ? "The sorting hall is balanced" : "The ink has run dry";
+  levelTwoResultDescription.textContent = won
+    ? `Both lanes completed ${levelTwoAccurateSortsRequired} accurate sorts before the ink faded.`
+    : `The ink reached its limit before both lanes completed ${levelTwoAccurateSortsRequired} accurate sorts.`;
+  levelTwoResultAccuracy.value = accurateSortSummary;
+  levelTwoResultScore.value = String(playerScore);
+  levelTwoResultDialog.showModal();
 }
 
 function getMeasurementFraction(measurement) {
@@ -416,7 +466,11 @@ function setLevelTwoMode(enabled) {
 
 function enterLevelTwo() {
   levelCompletionDialog.close();
+  if (levelTwoResultDialog.open) {
+    levelTwoResultDialog.close();
+  }
   activeLessonPartIndex = null;
+  levelTwoFinished = false;
   lessonSorted = false;
   lessonRetryCategory = null;
   levelTwoCounts.fill(0);
@@ -565,6 +619,7 @@ function createLevelTwoLane(root, laneLetter) {
   const measurementReadout = root.querySelector("[data-lane-readout]");
   const widthInput = root.querySelector("[data-lane-width]");
   const toleranceInput = root.querySelector("[data-lane-tolerance]");
+  const accuracyOutput = root.querySelector("[data-lane-accuracy]");
   const partName = root.querySelector("[data-lane-part-name]");
   const comparison = root.querySelector("[data-lane-comparison]");
   const differenceOutput = root.querySelector("[data-lane-difference]");
@@ -590,6 +645,7 @@ function createLevelTwoLane(root, laneLetter) {
     !(measurementReadout instanceof HTMLOutputElement) ||
     !(widthInput instanceof HTMLInputElement) ||
     !(toleranceInput instanceof HTMLInputElement) ||
+    !(accuracyOutput instanceof HTMLOutputElement) ||
     !(partName instanceof HTMLElement) ||
     !(comparison instanceof HTMLElement) ||
     !(differenceOutput instanceof HTMLOutputElement) ||
@@ -614,6 +670,7 @@ function createLevelTwoLane(root, laneLetter) {
   let isMirrored = false;
   let mirrorAngle = 0;
   let requiredMirrorAngle = 0;
+  let accurateSortCount = 0;
   let partIsTraveling = false;
 
   root.setAttribute("aria-label", `${laneLabel} independent sorting lane`);
@@ -879,7 +936,7 @@ function createLevelTwoLane(root, laneLetter) {
   }
 
   function sortPart() {
-    if (sortButton.disabled) {
+    if (sortButton.disabled || levelTwoFinished) {
       return;
     }
     if (!widthInput.validity.valid || !toleranceInput.validity.valid) {
@@ -889,6 +946,11 @@ function createLevelTwoLane(root, laneLetter) {
     }
 
     startPressureTimer();
+    if (getPressureProgress() >= 1) {
+      updatePressure();
+      return;
+    }
+
     const partWidth = widthInput.valueAsNumber;
     const tolerance = toleranceInput.valueAsNumber;
     const differenceSteps =
@@ -898,6 +960,7 @@ function createLevelTwoLane(root, laneLetter) {
     const displayedMirrorAngle = mirrorAngle % 360;
     const mirrorIsAligned = displayedMirrorAngle === requiredMirrorAngle;
     const targetBin = laneBins[targetIndex];
+    const accuratelySorted = targetIndex === 2 && mirrorIsAligned;
     laneBins.forEach((bin, index) => {
       bin.classList.toggle("is-active", index === targetIndex);
     });
@@ -906,7 +969,17 @@ function createLevelTwoLane(root, laneLetter) {
     );
     sortButton.disabled = true;
 
-    if (targetIndex === 2 && mirrorIsAligned) {
+    if (accuratelySorted) {
+      accurateSortCount = Math.min(
+        accurateSortCount + 1,
+        levelTwoAccurateSortsRequired,
+      );
+      accuracyOutput.value =
+        `${accurateSortCount} / ${levelTwoAccurateSortsRequired}`;
+      root.classList.toggle(
+        "has-victory-target",
+        accurateSortCount >= levelTwoAccurateSortsRequired,
+      );
       playerScore += pointsPerAlignedPart;
       playerScoreOutput.value = String(playerScore);
       sortingStatus.textContent =
@@ -929,6 +1002,12 @@ function createLevelTwoLane(root, laneLetter) {
     }
 
     animateToTarget(targetBin);
+    if (
+      accuratelySorted &&
+      levelTwoLaneControllers.every((lane) => lane.hasReachedVictoryTarget())
+    ) {
+      finishLevelTwo(true);
+    }
   }
 
   function handleKeydown(event) {
@@ -1013,11 +1092,27 @@ function createLevelTwoLane(root, laneLetter) {
   stage.addEventListener("pointercancel", handlePointerEnd);
   updateMirrorPanel();
 
+  function setControlsDisabled(disabled) {
+    measurementInput.disabled = disabled;
+    widthInput.disabled = disabled;
+    toleranceInput.disabled = disabled;
+    generateButton.disabled = disabled;
+    sortButton.disabled = disabled;
+    mirrorSwitchButton.disabled = disabled;
+    if (disabled) {
+      part.getAnimations().forEach((animation) => animation.pause());
+    }
+  }
+
   return {
     start() {
       isMirrored = false;
       mirrorAngle = 0;
+      accurateSortCount = 0;
+      root.classList.remove("has-victory-target");
       updateMirrorPanel();
+      accuracyOutput.value = `0 / ${levelTwoAccurateSortsRequired}`;
+      setControlsDisabled(false);
       measurementInput.value = minimumMeasurement.toFixed(1);
       widthInput.value = "32.5";
       toleranceInput.value = "0.1";
@@ -1029,6 +1124,15 @@ function createLevelTwoLane(root, laneLetter) {
       });
       updateMeasurement();
       generatePart();
+    },
+    hasReachedVictoryTarget() {
+      return accurateSortCount >= levelTwoAccurateSortsRequired;
+    },
+    getAccurateSortCount() {
+      return accurateSortCount;
+    },
+    setFinished(disabled) {
+      setControlsDisabled(disabled);
     },
   };
 }
@@ -1318,6 +1422,15 @@ restartLevelButton.addEventListener("click", restartLevel);
 enterLevelTwoButton.addEventListener("click", enterLevelTwo);
 levelTwoEntryButton.addEventListener("click", enterLevelTwo);
 returnLevelOneButton.addEventListener("click", returnToLevelOne);
+restartLevelTwoButton.addEventListener("click", () => {
+  levelTwoResultDialog.close();
+  enterLevelTwo();
+});
+returnLevelOneFromResultButton.addEventListener("click", () => {
+  levelTwoResultDialog.close();
+  returnToLevelOne();
+});
+levelTwoResultDialog.addEventListener("cancel", (event) => event.preventDefault());
 measurementControl.addEventListener("keydown", handleMeasurementKeydown);
 caliperStage.addEventListener("pointerdown", handlePointerDown);
 caliperStage.addEventListener("pointermove", handlePointerMove);

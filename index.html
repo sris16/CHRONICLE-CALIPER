@@ -289,6 +289,10 @@
                     <button type="button" data-lane-generate>Generate part</button>
                     <button type="button" data-lane-sort>Sort this lane</button>
                   </div>
+                  <p class="lane-accuracy">
+                    Accurate sorts:
+                    <output data-lane-accuracy>0 / 3</output>
+                  </p>
                   <p class="lane-comparison" data-lane-comparison role="status"></p>
                   <p class="lane-difference">
                     Difference:
@@ -490,6 +494,30 @@
         <button id="enter-level-two" type="button">Enter Level 2</button>
         <button id="continue-free-play" type="button">Continue to free play</button>
         <button id="restart-level" type="button">Replay Level 1</button>
+      </div>
+    </dialog>
+
+    <dialog
+      class="level-completion"
+      id="level-two-result"
+      aria-labelledby="level-two-result-title"
+      aria-describedby="level-two-result-description"
+    >
+      <div class="completion-ornament" aria-hidden="true">CHRONICLE · CALIPER</div>
+      <span class="completion-seal" aria-hidden="true">II</span>
+      <p class="tutorial-level" id="level-two-result-outcome">Level 2 result</p>
+      <h2 id="level-two-result-title">Sorting challenge complete</h2>
+      <p id="level-two-result-description"></p>
+      <p class="completion-score">
+        Accurate sorts:
+        <output id="level-two-result-accuracy">Lane A 0/3; Lane B 0/3</output>
+      </p>
+      <p class="completion-score">
+        Score total: <output id="level-two-result-score">0</output> pts
+      </p>
+      <div class="completion-actions">
+        <button id="restart-level-two" type="button">Replay Level 2</button>
+        <button id="return-level-one-from-result" type="button">Return to Level 1</button>
       </div>
     </dialog>
   </body>

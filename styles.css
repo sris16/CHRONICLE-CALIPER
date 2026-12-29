@@ -444,9 +444,14 @@ h1 {
   transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
-.mirror-switch:hover {
+.mirror-switch:hover:not(:disabled) {
   border-color: #493b4b;
   box-shadow: inset 0 0 0 1px rgb(98 80 95 / 18%);
+}
+
+.mirror-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .mirror-switch:focus-visible {
@@ -715,6 +720,24 @@ h1 {
   font-family: "Courier New", monospace;
 }
 
+.lane-accuracy {
+  margin: 0.55rem 0 0;
+  color: #68566a;
+  font-size: 0.72rem;
+}
+
+.lane-accuracy output {
+  color: #493b4b;
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+}
+
+.sorting-lane.has-victory-target .lane-accuracy,
+.sorting-lane.has-victory-target .lane-accuracy output {
+  color: #4c652d;
+  font-weight: 700;
+}
+
 .tutorial-room-heading {
   padding-bottom: 0.75rem;
   border-bottom: 1px solid #c1a77a;
@@ -891,6 +914,16 @@ h1 {
   background: rgb(35 24 15 / 72%);
 }
 
+#level-two-result[data-result="victory"] .completion-seal {
+  border-color: #4c652d;
+  color: #4c652d;
+}
+
+#level-two-result[data-result="defeat"] .completion-seal {
+  border-color: #a8472b;
+  color: #a8472b;
+}
+
 .completion-ornament {
   color: #795c3e;
   font-size: 0.65rem;
@@ -931,7 +964,9 @@ h1 {
   font-weight: 700;
 }
 
-#completion-score {
+#completion-score,
+#level-two-result-accuracy,
+#level-two-result-score {
   color: #49311f;
   font-family: "Courier New", monospace;
 }
