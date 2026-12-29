@@ -114,6 +114,14 @@
                     Rosewood block · 75.0 mm
                   </button>
                 </div>
+                <button
+                  class="level-two-entry"
+                  id="enter-level-two-workshop"
+                  type="button"
+                  hidden
+                >
+                  Enter Level 2
+                </button>
               </div>
               <p class="lesson-progress">
                 Practice samples sorted correctly:
@@ -122,6 +130,19 @@
               <p class="lesson-status" id="lesson-status" role="status">
                 Sample 1 selected: set the jaws to 32.5 mm, then sort.
               </p>
+            </section>
+
+            <section class="level-two-brief" id="level-two-brief" aria-labelledby="level-two-title" hidden>
+              <div>
+                <span class="tutorial-level">Level 2 · The illuminated sorting hall</span>
+                <h3 id="level-two-title">Five precision destinations</h3>
+                <p>
+                  Sort by measurement error: inside tolerance is aligned, near misses are up to twice
+                  tolerance, and far misses exceed twice tolerance. Jaw contacts are called out in
+                  the sorting result.
+                </p>
+              </div>
+              <button id="return-level-one" type="button">Return to Level 1</button>
             </section>
 
             <div
@@ -159,18 +180,43 @@
               <p class="sorting-status" id="sorting-status" aria-live="polite">
                 Part ready at the jaws; adjust spacing, then sort.
               </p>
-              <div class="sorting-area" role="group" aria-label="Part sorting area">
-                <div class="sorting-bin sorting-bin-undersized" id="undersized-bin">
+              <div
+                class="sorting-area"
+                id="sorting-area"
+                role="group"
+                aria-label="Part sorting area"
+              >
+                <div class="sorting-bin sorting-bin-undersized level-one-bin" id="undersized-bin">
                   <span>Undersized</span>
                   <output id="undersized-count" aria-label="Undersized parts">0</output>
                 </div>
-                <div class="sorting-bin sorting-bin-aligned" id="aligned-bin">
+                <div class="sorting-bin sorting-bin-aligned level-one-bin" id="aligned-bin">
                   <span>Aligned</span>
                   <output id="aligned-count" aria-label="Aligned parts">0</output>
                 </div>
-                <div class="sorting-bin sorting-bin-oversized" id="oversized-bin">
+                <div class="sorting-bin sorting-bin-oversized level-one-bin" id="oversized-bin">
                   <span>Oversized</span>
                   <output id="oversized-count" aria-label="Oversized parts">0</output>
+                </div>
+                <div class="sorting-bin level-two-bin sorting-bin-far-under" id="level-two-far-under">
+                  <span>Far under</span>
+                  <output aria-label="Far undersized parts">0</output>
+                </div>
+                <div class="sorting-bin level-two-bin sorting-bin-near-under" id="level-two-near-under">
+                  <span>Under</span>
+                  <output aria-label="Near undersized parts">0</output>
+                </div>
+                <div class="sorting-bin level-two-bin sorting-bin-level-two-aligned" id="level-two-aligned">
+                  <span>Aligned</span>
+                  <output aria-label="Aligned Level 2 parts">0</output>
+                </div>
+                <div class="sorting-bin level-two-bin sorting-bin-near-over" id="level-two-near-over">
+                  <span>Over</span>
+                  <output aria-label="Near oversized parts">0</output>
+                </div>
+                <div class="sorting-bin level-two-bin sorting-bin-far-over" id="level-two-far-over">
+                  <span>Far over</span>
+                  <output aria-label="Far oversized parts">0</output>
                 </div>
               </div>
             </div>
@@ -288,6 +334,7 @@
         Score total: <output id="completion-score">0</output> pts
       </p>
       <div class="completion-actions">
+        <button id="enter-level-two" type="button">Enter Level 2</button>
         <button id="continue-free-play" type="button">Continue to free play</button>
         <button id="restart-level" type="button">Replay Level 1</button>
       </div>

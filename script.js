@@ -13,6 +13,13 @@ const levelCompletionDialog = document.getElementById("level-completion");
 const completionScore = document.getElementById("completion-score");
 const continueFreePlayButton = document.getElementById("continue-free-play");
 const restartLevelButton = document.getElementById("restart-level");
+const enterLevelTwoButton = document.getElementById("enter-level-two");
+const levelTwoEntryButton = document.getElementById("enter-level-two-workshop");
+const returnLevelOneButton = document.getElementById("return-level-one");
+const tutorialRoom = document.querySelector(".tutorial-room");
+const levelTwoBrief = document.getElementById("level-two-brief");
+const gameBoard = document.querySelector(".game-board");
+const instrumentPanel = document.querySelector(".instrument-panel");
 const measuredPart = document.getElementById("measured-part");
 const partKind = document.getElementById("part-kind");
 const leftJaw = document.querySelector(".caliper-jaw-left");
@@ -22,6 +29,10 @@ const sortingStatus = document.getElementById("sorting-status");
 const undersizedBin = document.getElementById("undersized-bin");
 const alignedBin = document.getElementById("aligned-bin");
 const oversizedBin = document.getElementById("oversized-bin");
+const sortingArea = document.getElementById("sorting-area");
+const allSortingBins = [...document.querySelectorAll(".sorting-bin")];
+const levelTwoBins = [...document.querySelectorAll(".level-two-bin")];
+const levelTwoCountOutputs = levelTwoBins.map((bin) => bin.querySelector("output"));
 const undersizedCountOutput = document.getElementById("undersized-count");
 const alignedCountOutput = document.getElementById("aligned-count");
 const oversizedCountOutput = document.getElementById("oversized-count");
@@ -52,6 +63,13 @@ if (
   !(completionScore instanceof HTMLOutputElement) ||
   !(continueFreePlayButton instanceof HTMLButtonElement) ||
   !(restartLevelButton instanceof HTMLButtonElement) ||
+  !(enterLevelTwoButton instanceof HTMLButtonElement) ||
+  !(levelTwoEntryButton instanceof HTMLButtonElement) ||
+  !(returnLevelOneButton instanceof HTMLButtonElement) ||
+  !(tutorialRoom instanceof HTMLElement) ||
+  !(levelTwoBrief instanceof HTMLElement) ||
+  !(gameBoard instanceof HTMLElement) ||
+  !(instrumentPanel instanceof HTMLElement) ||
   !(measuredPart instanceof HTMLElement) ||
   !(partKind instanceof HTMLElement) ||
   !(leftJaw instanceof HTMLElement) ||
@@ -61,6 +79,12 @@ if (
   !(undersizedBin instanceof HTMLElement) ||
   !(alignedBin instanceof HTMLElement) ||
   !(oversizedBin instanceof HTMLElement) ||
+  !(sortingArea instanceof HTMLElement) ||
+  allSortingBins.length !== 8 ||
+  allSortingBins.some((bin) => !(bin instanceof HTMLElement)) ||
+  levelTwoBins.length !== 5 ||
+  levelTwoBins.some((bin) => !(bin instanceof HTMLElement)) ||
+  levelTwoCountOutputs.some((output) => !(output instanceof HTMLOutputElement)) ||
   !(undersizedCountOutput instanceof HTMLOutputElement) ||
   !(alignedCountOutput instanceof HTMLOutputElement) ||
   !(oversizedCountOutput instanceof HTMLOutputElement) ||
@@ -91,6 +115,13 @@ const levelOneParts = [
   { width: 50, material: "brass", shape: "rod", label: "Brass rod" },
   { width: 75, material: "rosewood", shape: "bar", label: "Rosewood block" },
 ];
+const levelTwoTargetCategories = [
+  "far-under",
+  "near-under",
+  "aligned",
+  "near-over",
+  "far-over",
+];
 const minimumGeneratedWidthTenths = 50;
 const maximumGeneratedWidthTenths = 950;
 const pointsPerAlignedPart = 100;
@@ -105,6 +136,8 @@ let activeLessonPartIndex = 0;
 let lessonSorted = false;
 let lessonRetryCategory = null;
 let levelCompletionShown = false;
+let isLevelTwo = false;
+const levelTwoCounts = [0, 0, 0, 0, 0];
 const completedLessonParts = new Set();
 
 function updatePressure() {
@@ -261,6 +294,7 @@ function updateLessonInstructions() {
 
 function updateLessonCompletionProgress() {
   lessonCompletedCount.value = String(completedLessonParts.size);
+  levelTwoEntryButton.hidden = completedLessonParts.size !== levelOneParts.length;
   lessonPartButtons.forEach((button, index) => {
     const lessonPart = levelOneParts[index];
     const isComplete = completedLessonParts.has(index);
@@ -316,6 +350,41 @@ function restartLevel() {
   activeLessonPartIndex = null;
   measurementControl.value = minimumMeasurement.toFixed(1);
   updateMeasurement();
+  loadLessonPart(0);
+  measurementControl.focus();
+}
+
+function setLevelTwoMode(enabled) {
+  isLevelTwo = enabled;
+  tutorialRoom.hidden = enabled;
+  levelTwoBrief.hidden = !enabled;
+  gameBoard.classList.toggle("is-level-two", enabled);
+  instrumentPanel.classList.toggle("is-level-two", enabled);
+  caliperStage.classList.toggle("is-level-two", enabled);
+  sortingArea.classList.toggle("is-level-two", enabled);
+  sortingArea.setAttribute(
+    "aria-label",
+    enabled ? "Level 2 precision sorting targets" : "Part sorting area",
+  );
+}
+
+function enterLevelTwo() {
+  levelCompletionDialog.close();
+  activeLessonPartIndex = null;
+  lessonSorted = false;
+  lessonRetryCategory = null;
+  levelTwoCounts.fill(0);
+  levelTwoCountOutputs.forEach((output) => {
+    output.value = "0";
+  });
+  levelTwoBins.forEach((bin) => bin.classList.remove("is-active"));
+  setLevelTwoMode(true);
+  generatePart();
+  measurementControl.focus();
+}
+
+function returnToLevelOne() {
+  setLevelTwoMode(false);
   loadLessonPart(0);
   measurementControl.focus();
 }
@@ -443,9 +512,7 @@ function presentPart(appearance, width, statusMessage) {
   measuredPart.getAnimations().forEach((animation) => animation.cancel());
   measuredPart.classList.remove("is-sorted");
   sortPartButton.disabled = true;
-  undersizedBin.classList.remove("is-active");
-  alignedBin.classList.remove("is-active");
-  oversizedBin.classList.remove("is-active");
+  allSortingBins.forEach((bin) => bin.classList.remove("is-active"));
   partWidthControl.value = width.toFixed(1);
   measuredPart.dataset.material = appearance.material;
   measuredPart.dataset.shape = appearance.shape;
@@ -489,39 +556,77 @@ function sortPart() {
   const differenceSteps = Math.round((jawSpacing - partWidth) / measurementStep);
   const toleranceSteps = Math.round(tolerance / measurementStep);
   const collidesWithJaw = detectPartCollisions();
-  const category = collidesWithJaw || differenceSteps < -toleranceSteps
-    ? "undersized"
-    : differenceSteps > toleranceSteps
-      ? "oversized"
-      : "aligned";
-  const targetBin =
-    category === "undersized"
-      ? undersizedBin
-      : category === "oversized"
-        ? oversizedBin
-        : alignedBin;
+  let category;
+  let targetIndex = -1;
+  let targetBin;
+
+  if (isLevelTwo) {
+    targetIndex = differenceSteps < -2 * toleranceSteps
+      ? 0
+      : differenceSteps < -toleranceSteps
+        ? 1
+        : differenceSteps <= toleranceSteps
+          ? 2
+          : differenceSteps <= 2 * toleranceSteps
+            ? 3
+            : 4;
+    category = levelTwoTargetCategories[targetIndex];
+    targetBin = levelTwoBins[targetIndex];
+    levelTwoCounts[targetIndex] += 1;
+    levelTwoCountOutputs[targetIndex].value = String(levelTwoCounts[targetIndex]);
+  } else {
+    category = collidesWithJaw || differenceSteps < -toleranceSteps
+      ? "undersized"
+      : differenceSteps > toleranceSteps
+        ? "oversized"
+        : "aligned";
+    targetBin =
+      category === "undersized"
+        ? undersizedBin
+        : category === "oversized"
+          ? oversizedBin
+          : alignedBin;
+  }
 
   sortPartButton.disabled = true;
-  undersizedBin.classList.toggle("is-active", category === "undersized");
-  alignedBin.classList.toggle("is-active", category === "aligned");
-  oversizedBin.classList.toggle("is-active", category === "oversized");
+  allSortingBins.forEach((bin) => {
+    bin.classList.toggle("is-active", bin === targetBin);
+  });
 
-  if (category === "undersized") {
+  const collisionNote = isLevelTwo && collidesWithJaw ? " Jaw contact detected." : "";
+  if (!isLevelTwo && category === "undersized") {
     undersizedCount += 1;
     undersizedCountOutput.value = String(undersizedCount);
     sortingStatus.textContent = collidesWithJaw
       ? "Sorted as undersized — the part collided with a jaw."
       : "Sorted as undersized — measured width is below tolerance.";
-  } else if (category === "oversized") {
+  } else if (!isLevelTwo && category === "oversized") {
     oversizedCount += 1;
     oversizedCountOutput.value = String(oversizedCount);
     sortingStatus.textContent = "Sorted as oversized — measured width is above tolerance.";
   } else {
-    alignedCount += 1;
-    alignedCountOutput.value = String(alignedCount);
-    playerScore += pointsPerAlignedPart;
-    playerScoreOutput.value = String(playerScore);
-    sortingStatus.textContent = `Sorted as aligned — +${pointsPerAlignedPart} points. Total: ${playerScore}.`;
+    if (!isLevelTwo) {
+      alignedCount += 1;
+      alignedCountOutput.value = String(alignedCount);
+    }
+    if (category === "aligned") {
+      playerScore += pointsPerAlignedPart;
+      playerScoreOutput.value = String(playerScore);
+      sortingStatus.textContent =
+        `Sorted as aligned — +${pointsPerAlignedPart} points. Total: ${playerScore}.${collisionNote}`;
+    } else if (targetIndex === 0) {
+      sortingStatus.textContent =
+        `Sorted far under — the reading is more than twice the tolerance too narrow.${collisionNote}`;
+    } else if (targetIndex === 1) {
+      sortingStatus.textContent =
+        `Sorted under — the reading is outside tolerance but no more than twice the tolerance.${collisionNote}`;
+    } else if (targetIndex === 3) {
+      sortingStatus.textContent =
+        `Sorted over — the reading is outside tolerance but no more than twice the tolerance.${collisionNote}`;
+    } else {
+      sortingStatus.textContent =
+        `Sorted far over — the reading is more than twice the tolerance too wide.${collisionNote}`;
+    }
   }
 
   if (activeLessonPartIndex !== null) {
@@ -678,6 +783,9 @@ lessonPartButtons.forEach((button) => {
 sortPartButton.addEventListener("click", sortPart);
 continueFreePlayButton.addEventListener("click", continueToFreePlay);
 restartLevelButton.addEventListener("click", restartLevel);
+enterLevelTwoButton.addEventListener("click", enterLevelTwo);
+levelTwoEntryButton.addEventListener("click", enterLevelTwo);
+returnLevelOneButton.addEventListener("click", returnToLevelOne);
 measurementControl.addEventListener("keydown", handleMeasurementKeydown);
 caliperStage.addEventListener("pointerdown", handlePointerDown);
 caliperStage.addEventListener("pointermove", handlePointerMove);

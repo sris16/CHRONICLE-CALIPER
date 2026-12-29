@@ -303,6 +303,62 @@ h1 {
   box-shadow: inset 0 0 0 3px rgb(121 87 53 / 8%);
 }
 
+.tutorial-room[hidden],
+.level-two-brief[hidden] {
+  display: none;
+}
+
+.level-two-brief {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 3px double #62505f;
+  background:
+    radial-gradient(ellipse at 50% 0, rgb(255 250 226 / 70%), transparent 75%),
+    repeating-linear-gradient(45deg, rgb(79 61 79 / 5%) 0 1px, transparent 1px 7px),
+    #e8ddc8;
+  box-shadow: inset 0 0 0 3px rgb(98 80 95 / 10%);
+}
+
+.level-two-brief h3 {
+  margin: 0.2rem 0;
+  color: #493b4b;
+  font-size: 1.1rem;
+}
+
+.level-two-brief p {
+  max-width: 42rem;
+  margin: 0;
+  color: #68566a;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.level-two-brief button {
+  flex: 0 0 auto;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #756079;
+  border-radius: 0;
+  background: #f3e8d1;
+  color: #493b4b;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.level-two-brief button:hover {
+  background: #ddd0b8;
+}
+
+.level-two-brief button:focus-visible {
+  outline: 2px solid #62505f;
+  outline-offset: 2px;
+}
+
 .tutorial-room-heading {
   padding-bottom: 0.75rem;
   border-bottom: 1px solid #c1a77a;
@@ -386,6 +442,31 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+}
+
+.level-two-entry[hidden] {
+  display: none;
+}
+
+.level-two-entry {
+  padding: 0.4rem 0.55rem;
+  border: 1px solid #756079;
+  border-radius: 0;
+  background: #e8ddc8;
+  color: #493b4b;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.level-two-entry:hover {
+  background: #ddd0b8;
+}
+
+.level-two-entry:focus-visible {
+  outline: 2px solid #62505f;
+  outline-offset: 2px;
 }
 
 .lesson-part-button {
@@ -544,6 +625,52 @@ h1 {
   --jaw-right: 50%;
   --jaw-gap: 0%;
   --ink-opacity: 1;
+}
+
+.game-board.is-level-two {
+  background:
+    radial-gradient(ellipse at 50% 0, rgb(246 235 211 / 65%), transparent 62%),
+    repeating-linear-gradient(35deg, rgb(78 62 78 / 4%) 0 1px, transparent 1px 8px),
+    #d1c1a8;
+}
+
+.instrument-panel.is-level-two {
+  border-color: #756079;
+  background:
+    repeating-linear-gradient(0deg, rgb(78 62 78 / 4%) 0 1px, transparent 1px 5px),
+    #eee4d0;
+  box-shadow:
+    inset 0 0 0 4px rgb(98 80 95 / 12%),
+    0 0 0 3px rgb(98 80 95 / 12%);
+}
+
+.caliper-stage.is-level-two {
+  height: 16rem;
+  border: 3px double #756079;
+  background:
+    radial-gradient(ellipse at 50% 100%, rgb(114 89 112 / 13%), transparent 45%),
+    radial-gradient(ellipse at 50% 0, rgb(255 251 232 / 90%), transparent 72%),
+    repeating-linear-gradient(135deg, rgb(98 80 95 / 4%) 0 1px, transparent 1px 9px),
+    #e4d8c3;
+  box-shadow: inset 0 0 0 4px rgb(98 80 95 / 9%);
+}
+
+.caliper-stage.is-level-two::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0.45rem;
+  border: 1px solid rgb(98 80 95 / 26%);
+  content: "";
+  pointer-events: none;
+}
+
+.caliper-stage.is-level-two .marginalia-note {
+  color: #62505f;
+}
+
+.caliper-stage.is-level-two .sorting-status {
+  bottom: 4.1rem;
+  color: #62505f;
 }
 
 .marginalia-note {
@@ -783,6 +910,12 @@ h1 {
   gap: 0.35rem;
 }
 
+.sorting-area.is-level-two {
+  height: 3.5rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.2rem;
+}
+
 .sorting-bin {
   display: flex;
   align-items: center;
@@ -794,6 +927,38 @@ h1 {
   color: #795c3e;
   font-size: 0.65rem;
   transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.sorting-area.is-level-two .sorting-bin {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.1rem;
+  padding: 0.15rem 0.1rem;
+  font-size: 0.58rem;
+  text-align: center;
+}
+
+.sorting-area.is-level-two .level-one-bin {
+  display: none;
+}
+
+.sorting-bin.level-two-bin {
+  display: none;
+}
+
+.sorting-area.is-level-two .level-two-bin {
+  display: flex;
+}
+
+.sorting-area.is-level-two .sorting-bin-far-under,
+.sorting-area.is-level-two .sorting-bin-level-two-aligned,
+.sorting-area.is-level-two .sorting-bin-far-over {
+  transform: translateY(-0.2rem);
+}
+
+.sorting-area.is-level-two .sorting-bin-near-under,
+.sorting-area.is-level-two .sorting-bin-near-over {
+  transform: translateY(0.2rem);
 }
 
 .sorting-bin-undersized.is-active {
@@ -812,6 +977,26 @@ h1 {
   border-color: #9a4f2e;
   background: #f2ddca;
   color: #813e27;
+}
+
+.sorting-bin-far-under.is-active,
+.sorting-bin-far-over.is-active {
+  border-color: #8f4437;
+  background: #f0d6c8;
+  color: #77372e;
+}
+
+.sorting-bin-near-under.is-active,
+.sorting-bin-near-over.is-active {
+  border-color: #a47a43;
+  background: #f2e3c3;
+  color: #795c32;
+}
+
+.sorting-bin-level-two-aligned.is-active {
+  border-color: #4c652d;
+  background: #e4edcf;
+  color: #405728;
 }
 
 .sorting-bin output {
@@ -1023,8 +1208,31 @@ h1 {
     justify-content: start;
   }
 
+  .level-two-brief {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .caliper-stage {
     margin-top: 1.25rem;
+  }
+
+  .caliper-stage.is-level-two {
+    height: 17rem;
+  }
+
+  .sorting-area.is-level-two {
+    height: 3.8rem;
+  }
+
+  .caliper-stage.is-level-two .sorting-status {
+    bottom: 4.55rem;
+    font-size: 0.68rem;
+  }
+
+  .sorting-area.is-level-two .sorting-bin {
+    font-size: 0.54rem;
+    line-height: 1.1;
   }
 
   .part-check {
