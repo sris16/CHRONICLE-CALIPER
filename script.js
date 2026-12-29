@@ -18,6 +18,8 @@ const levelTwoEntryButton = document.getElementById("enter-level-two-workshop");
 const returnLevelOneButton = document.getElementById("return-level-one");
 const tutorialRoom = document.querySelector(".tutorial-room");
 const levelTwoBrief = document.getElementById("level-two-brief");
+const levelTwoLanesContainer = document.getElementById("level-two-lanes");
+const levelTwoLaneTemplate = document.getElementById("level-two-lane-template");
 const gameBoard = document.querySelector(".game-board");
 const instrumentPanel = document.querySelector(".instrument-panel");
 const measuredPart = document.getElementById("measured-part");
@@ -68,6 +70,8 @@ if (
   !(returnLevelOneButton instanceof HTMLButtonElement) ||
   !(tutorialRoom instanceof HTMLElement) ||
   !(levelTwoBrief instanceof HTMLElement) ||
+  !(levelTwoLanesContainer instanceof HTMLElement) ||
+  !(levelTwoLaneTemplate instanceof HTMLTemplateElement) ||
   !(gameBoard instanceof HTMLElement) ||
   !(instrumentPanel instanceof HTMLElement) ||
   !(measuredPart instanceof HTMLElement) ||
@@ -164,6 +168,9 @@ function updatePressure() {
   pressureValue.value = `${pressurePercent}%`;
   pressureState.textContent = levelLabel;
   caliperStage.style.setProperty("--ink-opacity", String(1 - pressure * 0.82));
+  levelTwoLanesContainer.querySelectorAll(".caliper-stage").forEach((stage) => {
+    stage.style.setProperty("--ink-opacity", String(1 - pressure * 0.82));
+  });
 
   if (pressurePercent === 100 && pressureTimer !== null) {
     window.clearInterval(pressureTimer);
@@ -183,6 +190,18 @@ function startPressureTimer() {
 
 function getMeasurementFraction(measurement) {
   return (measurement - minimumMeasurement) / (maximumMeasurement - minimumMeasurement);
+}
+
+function getLevelTwoTargetIndex(differenceSteps, toleranceSteps) {
+  return differenceSteps < -2 * toleranceSteps
+    ? 0
+    : differenceSteps < -toleranceSteps
+      ? 1
+      : differenceSteps <= toleranceSteps
+        ? 2
+        : differenceSteps <= 2 * toleranceSteps
+          ? 3
+          : 4;
 }
 
 function updateComparison() {
@@ -358,6 +377,7 @@ function setLevelTwoMode(enabled) {
   isLevelTwo = enabled;
   tutorialRoom.hidden = enabled;
   levelTwoBrief.hidden = !enabled;
+  levelTwoLanesContainer.hidden = !enabled;
   gameBoard.classList.toggle("is-level-two", enabled);
   instrumentPanel.classList.toggle("is-level-two", enabled);
   caliperStage.classList.toggle("is-level-two", enabled);
@@ -379,8 +399,8 @@ function enterLevelTwo() {
   });
   levelTwoBins.forEach((bin) => bin.classList.remove("is-active"));
   setLevelTwoMode(true);
-  generatePart();
-  measurementControl.focus();
+  levelTwoLaneControllers.forEach((lane) => lane.start());
+  levelTwoLanesContainer.querySelector("[data-lane-measurement]").focus();
 }
 
 function returnToLevelOne() {
@@ -508,6 +528,404 @@ function detectPartCollisions() {
   return hitsLeftJaw || hitsRightJaw;
 }
 
+function createLevelTwoLane(root, laneLetter) {
+  const stage = root.querySelector("[data-lane-stage]");
+  const part = root.querySelector("[data-lane-part]");
+  const leftLaneJaw = root.querySelector(".caliper-jaw-left");
+  const rightLaneJaw = root.querySelector(".caliper-jaw-right");
+  const measurementInput = root.querySelector("[data-lane-measurement]");
+  const measurementReadout = root.querySelector("[data-lane-readout]");
+  const widthInput = root.querySelector("[data-lane-width]");
+  const toleranceInput = root.querySelector("[data-lane-tolerance]");
+  const partName = root.querySelector("[data-lane-part-name]");
+  const comparison = root.querySelector("[data-lane-comparison]");
+  const differenceOutput = root.querySelector("[data-lane-difference]");
+  const sortingStatus = root.querySelector("[data-lane-sort-status]");
+  const generateButton = root.querySelector("[data-lane-generate]");
+  const sortButton = root.querySelector("[data-lane-sort]");
+  const targetsArea = root.querySelector("[data-lane-targets]");
+  const laneLabelElement = root.querySelector(".lane-label");
+  const laneTitleElement = root.querySelector(".lane-title");
+  const laneBins = [...root.querySelectorAll("[data-target-category]")];
+  const laneCountOutputs = laneBins.map((bin) => bin.querySelector("[data-target-count]"));
+
+  if (
+    !(stage instanceof HTMLElement) ||
+    !(part instanceof HTMLElement) ||
+    !(leftLaneJaw instanceof HTMLElement) ||
+    !(rightLaneJaw instanceof HTMLElement) ||
+    !(measurementInput instanceof HTMLInputElement) ||
+    !(measurementReadout instanceof HTMLOutputElement) ||
+    !(widthInput instanceof HTMLInputElement) ||
+    !(toleranceInput instanceof HTMLInputElement) ||
+    !(partName instanceof HTMLElement) ||
+    !(comparison instanceof HTMLElement) ||
+    !(differenceOutput instanceof HTMLOutputElement) ||
+    !(sortingStatus instanceof HTMLElement) ||
+    !(generateButton instanceof HTMLButtonElement) ||
+    !(sortButton instanceof HTMLButtonElement) ||
+    !(targetsArea instanceof HTMLElement) ||
+    !(laneLabelElement instanceof HTMLElement) ||
+    !(laneTitleElement instanceof HTMLElement) ||
+    laneBins.length !== levelTwoTargetCategories.length ||
+    laneCountOutputs.some((output) => !(output instanceof HTMLOutputElement))
+  ) {
+    throw new Error(`Level 2 lane ${laneLetter} is missing a required control or sorting target.`);
+  }
+
+  const laneLabel = `Lane ${laneLetter}`;
+  const targetLabels = ["Far undersized", "Undersized", "Aligned", "Oversized", "Far oversized"];
+  root.setAttribute("aria-label", `${laneLabel} independent sorting lane`);
+  laneLabelElement.textContent = laneLabel;
+  laneTitleElement.textContent =
+    laneLetter === "A" ? "North manuscript" : "South manuscript";
+  targetsArea.setAttribute("aria-label", `${laneLabel} sorting targets`);
+  measurementInput.setAttribute("aria-label", `${laneLabel} jaw spacing in millimeters`);
+  widthInput.setAttribute("aria-label", `${laneLabel} incoming part width in millimeters`);
+  toleranceInput.setAttribute("aria-label", `${laneLabel} tolerance in millimeters`);
+  sortButton.textContent = `Sort ${laneLabel}`;
+  laneCountOutputs.forEach((output, index) => {
+    output.setAttribute("aria-label", `${laneLabel} ${targetLabels[index].toLowerCase()} parts`);
+  });
+
+  function updateComparison() {
+    const partWidth = widthInput.valueAsNumber;
+    const tolerance = toleranceInput.valueAsNumber;
+    if (
+      !widthInput.validity.valid ||
+      !Number.isFinite(partWidth) ||
+      partWidth < minimumMeasurement ||
+      partWidth > maximumMeasurement ||
+      !toleranceInput.validity.valid ||
+      !Number.isFinite(tolerance) ||
+      tolerance < 0 ||
+      tolerance > maximumMeasurement
+    ) {
+      comparison.textContent = "Enter a valid part width and tolerance for this lane.";
+      comparison.dataset.state = "invalid";
+      differenceOutput.value = "—";
+      return;
+    }
+
+    const differenceSteps =
+      Math.round((Number(measurementInput.value) - partWidth) / measurementStep);
+    const toleranceSteps = Math.round(tolerance / measurementStep);
+    const difference = differenceSteps * measurementStep;
+    differenceOutput.value = `${difference > 0 ? "+" : ""}${difference.toFixed(1)} mm`;
+    comparison.textContent =
+      Math.abs(differenceSteps) <= toleranceSteps
+        ? `Reading is within ±${tolerance.toFixed(1)} mm tolerance.`
+        : difference > 0
+          ? `Jaws are ${difference.toFixed(1)} mm too wide.`
+          : `Jaws are ${Math.abs(difference).toFixed(1)} mm too narrow.`;
+    comparison.dataset.state =
+      Math.abs(differenceSteps) <= toleranceSteps ? "match" : difference > 0 ? "wide" : "narrow";
+  }
+
+  function updatePartWidth() {
+    const partWidth = widthInput.valueAsNumber;
+    if (
+      widthInput.validity.valid &&
+      Number.isFinite(partWidth) &&
+      partWidth >= minimumMeasurement &&
+      partWidth <= maximumMeasurement
+    ) {
+      const partWidthPercent = getMeasurementFraction(partWidth) * jawTravelPercent;
+      stage.style.setProperty("--part-left", `${50 - partWidthPercent / 2}%`);
+      stage.style.setProperty("--part-width", `${partWidthPercent}%`);
+    }
+    updateComparison();
+  }
+
+  function updateMeasurement() {
+    const measurement = Number(measurementInput.value);
+    const jawGap = getMeasurementFraction(measurement) * jawTravelPercent;
+    measurementReadout.value = measurement.toFixed(1);
+    measurementInput.setAttribute("aria-valuetext", `${measurement.toFixed(1)} millimeters`);
+    stage.style.setProperty("--jaw-left", `${50 - jawGap / 2}%`);
+    stage.style.setProperty("--jaw-right", `${50 + jawGap / 2}%`);
+    stage.style.setProperty("--jaw-gap", `${jawGap}%`);
+    updateComparison();
+  }
+
+  function setMeasurement(value) {
+    startPressureTimer();
+    const boundedValue = Math.min(maximumMeasurement, Math.max(minimumMeasurement, value));
+    const steppedValue =
+      Math.round((boundedValue - minimumMeasurement) / measurementStep) * measurementStep +
+      minimumMeasurement;
+    measurementInput.value = steppedValue.toFixed(1);
+    updateMeasurement();
+  }
+
+  function setMeasurementFromPointer(event) {
+    const bounds = stage.getBoundingClientRect();
+    if (!bounds.width) {
+      return;
+    }
+
+    const position = (event.clientX - bounds.left) / bounds.width;
+    const distanceFromCenter = Math.abs(position - 0.5) * 2;
+    const measurementFraction = Math.min(distanceFromCenter / (jawTravelPercent / 100), 1);
+    setMeasurement(
+      minimumMeasurement + measurementFraction * (maximumMeasurement - minimumMeasurement),
+    );
+  }
+
+  function detectCollision() {
+    const partBounds = part.getBoundingClientRect();
+    const leftJawBounds = leftLaneJaw.getBoundingClientRect();
+    const rightJawBounds = rightLaneJaw.getBoundingClientRect();
+    const stageBounds = stage.getBoundingClientRect();
+    const tolerancePixels =
+      (toleranceInput.valueAsNumber / (maximumMeasurement - minimumMeasurement)) *
+      (jawTravelPercent / 100) *
+      stageBounds.width;
+    const collisionAllowance = tolerancePixels / 2;
+    const overlapsVertically =
+      partBounds.top < leftJawBounds.bottom && partBounds.bottom > leftJawBounds.top;
+    const hitsLeftJaw =
+      overlapsVertically &&
+      partBounds.left < leftJawBounds.right - collisionAllowance &&
+      partBounds.right > leftJawBounds.left;
+    const hitsRightJaw =
+      overlapsVertically &&
+      partBounds.right > rightJawBounds.left + collisionAllowance &&
+      partBounds.left < rightJawBounds.right;
+
+    return hitsLeftJaw || hitsRightJaw;
+  }
+
+  function animateArrival() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      sortButton.disabled = false;
+      sortingStatus.textContent = `${partName.textContent} is ready in ${laneLabel}.`;
+      return;
+    }
+
+    const travelDistance = stage.clientWidth + part.getBoundingClientRect().width;
+    const animation = part.animate(
+      [
+        { transform: `translateX(-${travelDistance}px)`, opacity: 0 },
+        { offset: 0.78, transform: "translateX(-0.75rem)", opacity: 1 },
+        { transform: "translateX(0)", opacity: 1 },
+      ],
+      {
+        duration: 1100,
+        easing: "cubic-bezier(0.2, 0.65, 0.3, 1)",
+        fill: "none",
+      },
+    );
+    animation.addEventListener(
+      "finish",
+      () => {
+        sortButton.disabled = false;
+        sortingStatus.textContent = `${partName.textContent} is ready in ${laneLabel}.`;
+      },
+      { once: true },
+    );
+  }
+
+  function generatePart() {
+    startPressureTimer();
+    const availableAppearances = partAppearances.filter(
+      (appearance) => appearance.material !== part.dataset.material,
+    );
+    const appearance = availableAppearances[Math.floor(Math.random() * availableAppearances.length)];
+    const currentWidth = widthInput.valueAsNumber;
+    let generatedWidth;
+
+    do {
+      const widthInTenths =
+        Math.floor(
+          Math.random() * (maximumGeneratedWidthTenths - minimumGeneratedWidthTenths + 1),
+        ) + minimumGeneratedWidthTenths;
+      generatedWidth = widthInTenths / 10;
+    } while (generatedWidth === currentWidth);
+
+    part.getAnimations().forEach((animation) => animation.cancel());
+    part.classList.remove("is-sorted");
+    laneBins.forEach((bin) => bin.classList.remove("is-active"));
+    sortButton.disabled = true;
+    widthInput.value = generatedWidth.toFixed(1);
+    part.dataset.material = appearance.material;
+    part.dataset.shape = appearance.shape;
+    partName.textContent = appearance.label;
+    updatePartWidth();
+    sortingStatus.textContent = `${appearance.label} is traveling through ${laneLabel}.`;
+    animateArrival();
+  }
+
+  function animateToTarget(targetBin) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      part.classList.add("is-sorted");
+      return;
+    }
+
+    const partBounds = part.getBoundingClientRect();
+    const binBounds = targetBin.getBoundingClientRect();
+    const horizontalTravel =
+      binBounds.left + binBounds.width / 2 - (partBounds.left + partBounds.width / 2);
+    const verticalTravel =
+      binBounds.top + binBounds.height / 2 - (partBounds.top + partBounds.height / 2);
+    const animation = part.animate(
+      [
+        { transform: "translate(0, 0) scale(1)", opacity: 1 },
+        {
+          transform: `translate(${horizontalTravel}px, ${verticalTravel}px) scale(0.22)`,
+          opacity: 0.6,
+        },
+      ],
+      { duration: 700, easing: "ease-in", fill: "forwards" },
+    );
+    animation.addEventListener(
+      "finish",
+      () => part.classList.add("is-sorted"),
+      { once: true },
+    );
+  }
+
+  function sortPart() {
+    if (sortButton.disabled) {
+      return;
+    }
+    if (!widthInput.validity.valid || !toleranceInput.validity.valid) {
+      updateComparison();
+      sortingStatus.textContent = `Enter valid width and tolerance values for ${laneLabel}.`;
+      return;
+    }
+
+    startPressureTimer();
+    const partWidth = widthInput.valueAsNumber;
+    const tolerance = toleranceInput.valueAsNumber;
+    const differenceSteps =
+      Math.round((Number(measurementInput.value) - partWidth) / measurementStep);
+    const toleranceSteps = Math.round(tolerance / measurementStep);
+    const targetIndex = getLevelTwoTargetIndex(differenceSteps, toleranceSteps);
+    const targetBin = laneBins[targetIndex];
+    laneBins.forEach((bin, index) => {
+      bin.classList.toggle("is-active", index === targetIndex);
+    });
+    laneCountOutputs[targetIndex].value = String(
+      Number(laneCountOutputs[targetIndex].value) + 1,
+    );
+    sortButton.disabled = true;
+
+    if (targetIndex === 2) {
+      playerScore += pointsPerAlignedPart;
+      playerScoreOutput.value = String(playerScore);
+      sortingStatus.textContent =
+        `${laneLabel} aligned the part. +${pointsPerAlignedPart} points; total ${playerScore}.`;
+    } else {
+      const side = targetIndex < 2 ? "too narrow" : "too wide";
+      const distance =
+        targetIndex === 0 || targetIndex === 4
+          ? "more than twice the tolerance"
+          : "outside tolerance but no more than twice the tolerance";
+      sortingStatus.textContent = `${laneLabel} sorted ${targetLabels[targetIndex].toLowerCase()}: ` +
+        `the reading is ${distance} ${side}${detectCollision() ? "; jaw contact detected." : "."}`;
+    }
+
+    animateToTarget(targetBin);
+  }
+
+  function handleKeydown(event) {
+    const currentMeasurement = Number(measurementInput.value);
+    const fineStep = measurementStep;
+    const coarseStep = measurementStep * 10;
+    let nextMeasurement;
+
+    switch (event.key) {
+      case "ArrowRight":
+      case "ArrowUp":
+        nextMeasurement = currentMeasurement + fineStep;
+        break;
+      case "ArrowLeft":
+      case "ArrowDown":
+        nextMeasurement = currentMeasurement - fineStep;
+        break;
+      case "PageUp":
+        nextMeasurement = currentMeasurement + coarseStep;
+        break;
+      case "PageDown":
+        nextMeasurement = currentMeasurement - coarseStep;
+        break;
+      case "Home":
+        nextMeasurement = minimumMeasurement;
+        break;
+      case "End":
+        nextMeasurement = maximumMeasurement;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    setMeasurement(nextMeasurement);
+  }
+
+  function handlePointerDown(event) {
+    if (
+      !event.isPrimary ||
+      event.button !== 0 ||
+      !(event.target instanceof Element) ||
+      event.target.closest(".sorting-area")
+    ) {
+      return;
+    }
+
+    startPressureTimer();
+    stage.setPointerCapture(event.pointerId);
+    stage.classList.add("is-dragging");
+    setMeasurementFromPointer(event);
+  }
+
+  function handlePointerMove(event) {
+    if (stage.hasPointerCapture(event.pointerId)) {
+      setMeasurementFromPointer(event);
+    }
+  }
+
+  function handlePointerEnd(event) {
+    if (!stage.hasPointerCapture(event.pointerId)) {
+      return;
+    }
+
+    stage.releasePointerCapture(event.pointerId);
+    stage.classList.remove("is-dragging");
+  }
+
+  measurementInput.addEventListener("input", () => {
+    startPressureTimer();
+    updateMeasurement();
+  });
+  measurementInput.addEventListener("keydown", handleKeydown);
+  widthInput.addEventListener("input", updatePartWidth);
+  toleranceInput.addEventListener("input", updateComparison);
+  generateButton.addEventListener("click", generatePart);
+  sortButton.addEventListener("click", sortPart);
+  stage.addEventListener("pointerdown", handlePointerDown);
+  stage.addEventListener("pointermove", handlePointerMove);
+  stage.addEventListener("pointerup", handlePointerEnd);
+  stage.addEventListener("pointercancel", handlePointerEnd);
+
+  return {
+    start() {
+      measurementInput.value = minimumMeasurement.toFixed(1);
+      widthInput.value = "32.5";
+      toleranceInput.value = "0.1";
+      laneBins.forEach((bin) => {
+        bin.classList.remove("is-active");
+      });
+      laneCountOutputs.forEach((output) => {
+        output.value = "0";
+      });
+      updateMeasurement();
+      generatePart();
+    },
+  };
+}
+
 function presentPart(appearance, width, statusMessage) {
   measuredPart.getAnimations().forEach((animation) => animation.cancel());
   measuredPart.classList.remove("is-sorted");
@@ -561,15 +979,7 @@ function sortPart() {
   let targetBin;
 
   if (isLevelTwo) {
-    targetIndex = differenceSteps < -2 * toleranceSteps
-      ? 0
-      : differenceSteps < -toleranceSteps
-        ? 1
-        : differenceSteps <= toleranceSteps
-          ? 2
-          : differenceSteps <= 2 * toleranceSteps
-            ? 3
-            : 4;
+    targetIndex = getLevelTwoTargetIndex(differenceSteps, toleranceSteps);
     category = levelTwoTargetCategories[targetIndex];
     targetBin = levelTwoBins[targetIndex];
     levelTwoCounts[targetIndex] += 1;
@@ -767,6 +1177,21 @@ function handlePointerEnd(event) {
   caliperStage.releasePointerCapture(event.pointerId);
   caliperStage.classList.remove("is-dragging");
 }
+
+const levelTwoLaneControllers = ["A", "B"].map((laneLetter) => {
+  const laneTemplate = levelTwoLaneTemplate.content.firstElementChild;
+  if (!(laneTemplate instanceof HTMLElement)) {
+    throw new Error("The Level 2 lane template is missing its lane markup.");
+  }
+
+  const laneRoot = laneTemplate.cloneNode(true);
+  if (!(laneRoot instanceof HTMLElement)) {
+    throw new Error(`Could not create Level 2 lane ${laneLetter}.`);
+  }
+
+  levelTwoLanesContainer.append(laneRoot);
+  return createLevelTwoLane(laneRoot, laneLetter);
+});
 
 measurementControl.addEventListener("input", () => {
   startPressureTimer();

@@ -138,11 +138,137 @@
                 <h3 id="level-two-title">Five precision destinations</h3>
                 <p>
                   Sort by measurement error: inside tolerance is aligned, near misses are up to twice
-                  tolerance, and far misses exceed twice tolerance. Jaw contacts are called out in
-                  the sorting result.
+                  tolerance, and far misses exceed twice tolerance. Each lane has its own part,
+                  caliper reading, tolerance, and target counts.
                 </p>
               </div>
               <button id="return-level-one" type="button">Return to Level 1</button>
+            </section>
+
+            <section
+              class="level-two-lanes"
+              id="level-two-lanes"
+              aria-label="Independent Level 2 sorting lanes"
+              hidden
+            >
+              <template id="level-two-lane-template">
+                <article class="sorting-lane">
+                  <header class="sorting-lane-heading">
+                    <span class="lane-label"></span>
+                    <h3 class="lane-title"></h3>
+                    <p>Measure this stream and sort it without affecting the other lane.</p>
+                  </header>
+                  <div class="lane-measurement-display">
+                    <span>Jaw spacing</span>
+                    <output data-lane-readout>0.0</output>
+                    <span>mm</span>
+                  </div>
+                  <div
+                    class="caliper-stage is-level-two lane-caliper-stage"
+                    data-lane-stage
+                    style="--jaw-left: 50%; --jaw-right: 50%; --jaw-gap: 0%"
+                  >
+                    <div class="caliper-beam" aria-hidden="true">
+                      <div class="caliper-ticks"></div>
+                      <div class="scale-labels">
+                        <span>0</span>
+                        <span class="scale-label-end" style="left: 100%">100</span>
+                      </div>
+                    </div>
+                    <span class="marginalia-note marginalia-note-left" aria-hidden="true">
+                      MENSURA
+                    </span>
+                    <span class="marginalia-note marginalia-note-right" aria-hidden="true">
+                      FIDELIS
+                    </span>
+                    <div
+                      class="measured-object"
+                      data-lane-part
+                      data-material="copper"
+                      data-shape="bar"
+                      aria-hidden="true"
+                    ></div>
+                    <div class="caliper-jaw caliper-jaw-left" aria-hidden="true"></div>
+                    <div class="caliper-jaw caliper-jaw-right" aria-hidden="true"></div>
+                    <p class="sorting-status" data-lane-sort-status role="status">
+                      Part ready; adjust the jaws, then sort.
+                    </p>
+                    <div
+                      class="sorting-area is-level-two lane-targets"
+                      data-lane-targets
+                      role="group"
+                    >
+                      <div class="sorting-bin level-two-bin sorting-bin-far-under" data-target-category="far-under">
+                        <span>Far under</span>
+                        <output data-target-count>0</output>
+                      </div>
+                      <div class="sorting-bin level-two-bin sorting-bin-near-under" data-target-category="near-under">
+                        <span>Under</span>
+                        <output data-target-count>0</output>
+                      </div>
+                      <div class="sorting-bin level-two-bin sorting-bin-level-two-aligned" data-target-category="aligned">
+                        <span>Aligned</span>
+                        <output data-target-count>0</output>
+                      </div>
+                      <div class="sorting-bin level-two-bin sorting-bin-near-over" data-target-category="near-over">
+                        <span>Over</span>
+                        <output data-target-count>0</output>
+                      </div>
+                      <div class="sorting-bin level-two-bin sorting-bin-far-over" data-target-category="far-over">
+                        <span>Far over</span>
+                        <output data-target-count>0</output>
+                      </div>
+                    </div>
+                  </div>
+                  <label class="lane-range-control">
+                    Adjust this lane's jaws
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      value="0"
+                      data-lane-measurement
+                      aria-label="Lane jaw spacing in millimeters"
+                      aria-valuetext="0.0 millimeters"
+                    />
+                  </label>
+                  <div class="lane-part-controls">
+                    <label>
+                      Incoming width (mm)
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        value="32.5"
+                        data-lane-width
+                        required
+                      />
+                    </label>
+                    <label>
+                      Tolerance ± (mm)
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        value="0.1"
+                        data-lane-tolerance
+                        required
+                      />
+                    </label>
+                    <p>Part: <strong data-lane-part-name>Copper bar</strong></p>
+                    <button type="button" data-lane-generate>Generate part</button>
+                    <button type="button" data-lane-sort>Sort this lane</button>
+                  </div>
+                  <p class="lane-comparison" data-lane-comparison role="status"></p>
+                  <p class="lane-difference">
+                    Difference:
+                    <output data-lane-difference>0.0 mm</output>
+                  </p>
+                </article>
+              </template>
             </section>
 
             <div
