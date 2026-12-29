@@ -5,6 +5,8 @@ const measurementReadout = document.getElementById("measurement-readout");
 const partWidthControl = document.getElementById("part-width-control");
 const toleranceControl = document.getElementById("tolerance-control");
 const generatePartButton = document.getElementById("generate-part");
+const lessonStatus = document.getElementById("lesson-status");
+const lessonPartButtons = [...document.querySelectorAll(".lesson-part-button")];
 const measuredPart = document.getElementById("measured-part");
 const partKind = document.getElementById("part-kind");
 const leftJaw = document.querySelector(".caliper-jaw-left");
@@ -34,6 +36,9 @@ if (
   !(partWidthControl instanceof HTMLInputElement) ||
   !(toleranceControl instanceof HTMLInputElement) ||
   !(generatePartButton instanceof HTMLButtonElement) ||
+  !(lessonStatus instanceof HTMLElement) ||
+  lessonPartButtons.length !== 3 ||
+  lessonPartButtons.some((button) => !(button instanceof HTMLButtonElement)) ||
   !(measuredPart instanceof HTMLElement) ||
   !(partKind instanceof HTMLElement) ||
   !(leftJaw instanceof HTMLElement) ||
@@ -67,6 +72,11 @@ const partAppearances = [
   { material: "brass", shape: "rod", label: "Brass rod" },
   { material: "jade", shape: "hexagon", label: "Jade prism" },
   { material: "rosewood", shape: "bar", label: "Rosewood block" },
+];
+const levelOneParts = [
+  { width: 32.5, material: "copper", shape: "bar", label: "Copper bar" },
+  { width: 50, material: "brass", shape: "rod", label: "Brass rod" },
+  { width: 75, material: "rosewood", shape: "bar", label: "Rosewood block" },
 ];
 const minimumGeneratedWidthTenths = 50;
 const maximumGeneratedWidthTenths = 950;
@@ -276,6 +286,38 @@ function detectPartCollisions() {
   return hitsLeftJaw || hitsRightJaw;
 }
 
+function presentPart(appearance, width, statusMessage) {
+  measuredPart.getAnimations().forEach((animation) => animation.cancel());
+  measuredPart.classList.remove("is-sorted");
+  sortPartButton.disabled = true;
+  undersizedBin.classList.remove("is-active");
+  alignedBin.classList.remove("is-active");
+  oversizedBin.classList.remove("is-active");
+  partWidthControl.value = width.toFixed(1);
+  measuredPart.dataset.material = appearance.material;
+  measuredPart.dataset.shape = appearance.shape;
+  partKind.textContent = appearance.label;
+  updatePartWidth();
+  sortingStatus.textContent = statusMessage;
+  animatePartArrival();
+}
+
+function loadLessonPart(index) {
+  const lessonPart = levelOneParts[index];
+  if (!lessonPart) {
+    throw new RangeError(`Unknown Level 1 practice sample: ${index}`);
+  }
+
+  startPressureTimer();
+  lessonPartButtons.forEach((button, buttonIndex) => {
+    button.setAttribute("aria-pressed", String(buttonIndex === index));
+  });
+  lessonStatus.textContent =
+    `Sample ${index + 1} of ${levelOneParts.length} selected: ` +
+    `set the jaws to ${lessonPart.width.toFixed(1)} mm, then sort.`;
+  presentPart(lessonPart, lessonPart.width, `${lessonPart.label} is traveling toward the jaws.`);
+}
+
 function sortPart() {
   if (sortPartButton.disabled) {
     return;
@@ -341,13 +383,6 @@ function generatePart() {
   const currentWidth = partWidthControl.valueAsNumber;
   let generatedWidth;
 
-  measuredPart.getAnimations().forEach((animation) => animation.cancel());
-  measuredPart.classList.remove("is-sorted");
-  sortPartButton.disabled = true;
-  undersizedBin.classList.remove("is-active");
-  alignedBin.classList.remove("is-active");
-  oversizedBin.classList.remove("is-active");
-
   do {
     const widthInTenths =
       Math.floor(
@@ -356,13 +391,9 @@ function generatePart() {
     generatedWidth = widthInTenths / 10;
   } while (generatedWidth === currentWidth);
 
-  partWidthControl.value = generatedWidth.toFixed(1);
-  measuredPart.dataset.material = appearance.material;
-  measuredPart.dataset.shape = appearance.shape;
-  partKind.textContent = appearance.label;
-  updatePartWidth();
-  sortingStatus.textContent = `${appearance.label} is traveling toward the jaws.`;
-  animatePartArrival();
+  lessonPartButtons.forEach((button) => button.setAttribute("aria-pressed", "false"));
+  lessonStatus.textContent = "Free-play sample loaded. Choose a fixed sample to return to Level 1.";
+  presentPart(appearance, generatedWidth, `${appearance.label} is traveling toward the jaws.`);
 }
 
 function updateMeasurement() {
@@ -475,6 +506,11 @@ measurementControl.addEventListener("input", () => {
 partWidthControl.addEventListener("input", updatePartWidth);
 toleranceControl.addEventListener("input", updateTolerance);
 generatePartButton.addEventListener("click", generatePart);
+lessonPartButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    loadLessonPart(Number(button.dataset.lessonPart));
+  });
+});
 sortPartButton.addEventListener("click", sortPart);
 measurementControl.addEventListener("keydown", handleMeasurementKeydown);
 caliperStage.addEventListener("pointerdown", handlePointerDown);
