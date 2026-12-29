@@ -147,6 +147,11 @@ h1 {
   min-width: 5rem;
 }
 
+.pressure-item {
+  min-width: 12rem;
+  flex: 1 1 12rem;
+}
+
 .hud-label {
   display: block;
   font-size: 0.75rem;
@@ -159,6 +164,58 @@ h1 {
   color: #49311f;
   font-size: 1.125rem;
   font-weight: 700;
+}
+
+.pressure-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.pressure-meter {
+  height: 0.55rem;
+  flex: 1;
+  overflow: hidden;
+  border: 1px solid #a78252;
+  background: #dfc99e;
+}
+
+.pressure-meter > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #66804a;
+  transition: width 250ms linear, background-color 250ms ease;
+}
+
+.pressure-meter[data-level="rising"] > span {
+  background: #b38b3e;
+}
+
+.pressure-meter[data-level="high"] > span {
+  background: #b97435;
+}
+
+.pressure-meter[data-level="critical"] > span {
+  background: #a8472b;
+}
+
+#pressure-value {
+  min-width: 2.5rem;
+  color: #49311f;
+  font-family: "Courier New", monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.pressure-state {
+  display: block;
+  margin-top: 0.25rem;
+  color: #795c3e;
+  font-size: 0.7rem;
+  font-style: italic;
 }
 
 .game-board {
@@ -251,6 +308,29 @@ h1 {
   --jaw-left: 50%;
   --jaw-right: 50%;
   --jaw-gap: 0%;
+  --ink-opacity: 1;
+}
+
+.marginalia-note {
+  position: absolute;
+  z-index: 0;
+  top: 2.75rem;
+  color: #795c3e;
+  font-size: 0.58rem;
+  font-style: italic;
+  letter-spacing: 0.1em;
+  opacity: var(--ink-opacity);
+  pointer-events: none;
+  transition: opacity 250ms linear;
+  writing-mode: vertical-rl;
+}
+
+.marginalia-note-left {
+  left: 0.35rem;
+}
+
+.marginalia-note-right {
+  right: 0.35rem;
 }
 
 .caliper-stage::before {

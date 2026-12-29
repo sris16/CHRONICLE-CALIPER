@@ -18,6 +18,10 @@ const undersizedCountOutput = document.getElementById("undersized-count");
 const alignedCountOutput = document.getElementById("aligned-count");
 const oversizedCountOutput = document.getElementById("oversized-count");
 const playerScoreOutput = document.getElementById("player-score");
+const pressureMeter = document.getElementById("pressure-meter");
+const pressureFill = document.getElementById("pressure-fill");
+const pressureValue = document.getElementById("pressure-value");
+const pressureState = document.getElementById("pressure-state");
 const comparisonStatus = document.getElementById("comparison-status");
 const acceptedRange = document.getElementById("accepted-range");
 const measurementDifference = document.getElementById("measurement-difference");
@@ -43,6 +47,10 @@ if (
   !(alignedCountOutput instanceof HTMLOutputElement) ||
   !(oversizedCountOutput instanceof HTMLOutputElement) ||
   !(playerScoreOutput instanceof HTMLOutputElement) ||
+  !(pressureMeter instanceof HTMLElement) ||
+  !(pressureFill instanceof HTMLElement) ||
+  !(pressureValue instanceof HTMLOutputElement) ||
+  !(pressureState instanceof HTMLElement) ||
   !(comparisonStatus instanceof HTMLElement) ||
   !(acceptedRange instanceof HTMLOutputElement) ||
   !(measurementDifference instanceof HTMLOutputElement) ||
@@ -63,10 +71,54 @@ const partAppearances = [
 const minimumGeneratedWidthTenths = 50;
 const maximumGeneratedWidthTenths = 950;
 const pointsPerAlignedPart = 100;
+const maximumPressureDuration = 90_000;
 let undersizedCount = 0;
 let alignedCount = 0;
 let oversizedCount = 0;
 let playerScore = 0;
+let pressureStartedAt = null;
+let pressureTimer = null;
+
+function updatePressure() {
+  if (pressureStartedAt === null) {
+    return;
+  }
+
+  const pressure = Math.min((performance.now() - pressureStartedAt) / maximumPressureDuration, 1);
+  const pressurePercent = Math.floor(pressure * 100);
+  const level =
+    pressurePercent >= 75
+      ? "critical"
+      : pressurePercent >= 50
+        ? "high"
+        : pressurePercent >= 25
+          ? "rising"
+          : "calm";
+  const levelLabel = level.charAt(0).toUpperCase() + level.slice(1);
+
+  pressureMeter.dataset.level = level;
+  pressureMeter.setAttribute("aria-valuenow", String(pressurePercent));
+  pressureMeter.setAttribute("aria-valuetext", `${levelLabel}, ${pressurePercent} percent`);
+  pressureFill.style.width = `${pressure * 100}%`;
+  pressureValue.value = `${pressurePercent}%`;
+  pressureState.textContent = levelLabel;
+  caliperStage.style.setProperty("--ink-opacity", String(1 - pressure * 0.82));
+
+  if (pressurePercent === 100 && pressureTimer !== null) {
+    window.clearInterval(pressureTimer);
+    pressureTimer = null;
+  }
+}
+
+function startPressureTimer() {
+  if (pressureStartedAt !== null) {
+    return;
+  }
+
+  pressureStartedAt = performance.now();
+  updatePressure();
+  pressureTimer = window.setInterval(updatePressure, 250);
+}
 
 function getMeasurementFraction(measurement) {
   return (measurement - minimumMeasurement) / (maximumMeasurement - minimumMeasurement);
@@ -235,6 +287,7 @@ function sortPart() {
     return;
   }
 
+  startPressureTimer();
   const partWidth = partWidthControl.valueAsNumber;
   const jawSpacing = Number(measurementControl.value);
   const tolerance = toleranceControl.valueAsNumber;
@@ -280,6 +333,7 @@ function sortPart() {
 }
 
 function generatePart() {
+  startPressureTimer();
   const availableAppearances = partAppearances.filter(
     (appearance) => appearance.material !== measuredPart.dataset.material,
   );
@@ -324,6 +378,7 @@ function updateMeasurement() {
 }
 
 function setMeasurement(value) {
+  startPressureTimer();
   const boundedValue = Math.min(maximumMeasurement, Math.max(minimumMeasurement, value));
   const steppedValue =
     Math.round((boundedValue - minimumMeasurement) / measurementStep) * measurementStep +
@@ -392,6 +447,7 @@ function handlePointerDown(event) {
     return;
   }
 
+  startPressureTimer();
   caliperStage.setPointerCapture(event.pointerId);
   caliperStage.classList.add("is-dragging");
   setMeasurementFromPointer(event);
@@ -412,7 +468,10 @@ function handlePointerEnd(event) {
   caliperStage.classList.remove("is-dragging");
 }
 
-measurementControl.addEventListener("input", updateMeasurement);
+measurementControl.addEventListener("input", () => {
+  startPressureTimer();
+  updateMeasurement();
+});
 partWidthControl.addEventListener("input", updatePartWidth);
 toleranceControl.addEventListener("input", updateTolerance);
 generatePartButton.addEventListener("click", generatePart);

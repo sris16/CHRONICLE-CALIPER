@@ -30,6 +30,26 @@
             <span class="hud-label">Score</span>
             <p class="hud-value"><output id="player-score" aria-live="polite">0</output> pts</p>
           </div>
+          <div class="hud-item pressure-item">
+            <span class="hud-label" id="pressure-label">Gameplay pressure</span>
+            <div class="pressure-row">
+              <div
+                class="pressure-meter"
+                id="pressure-meter"
+                data-level="calm"
+                role="meter"
+                aria-labelledby="pressure-label"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+                aria-valuetext="Calm, 0 percent"
+              >
+                <span id="pressure-fill"></span>
+              </div>
+              <output id="pressure-value">0%</output>
+            </div>
+            <span class="pressure-state" id="pressure-state">Calm · begins with play</span>
+          </div>
         </div>
 
         <section class="game-board" aria-label="Caliper measurement interface">
@@ -67,6 +87,8 @@
                   <span class="scale-label-end" style="left: 100%">100</span>
                 </div>
               </div>
+              <span class="marginalia-note marginalia-note-left" aria-hidden="true">MENSURA FIDELIS</span>
+              <span class="marginalia-note marginalia-note-right" aria-hidden="true">NOTA GRAINEM</span>
               <div
                 class="measured-object"
                 id="measured-part"
