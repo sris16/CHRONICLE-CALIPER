@@ -19,17 +19,17 @@ function drawScene(width, height) {
   const centerX = width / 2;
 
   const sky = context.createLinearGradient(0, 0, 0, horizon);
-  sky.addColorStop(0, "#142238");
-  sky.addColorStop(1, "#34546a");
+  sky.addColorStop(0, "#ead8af");
+  sky.addColorStop(1, "#c99a62");
   context.fillStyle = sky;
   context.fillRect(0, 0, width, height);
 
-  context.fillStyle = "rgb(191 224 238 / 12%)";
+  context.fillStyle = "rgb(255 244 203 / 55%)";
   context.beginPath();
   context.arc(width * 0.78, height * 0.24, Math.min(width, height) * 0.09, 0, Math.PI * 2);
   context.fill();
 
-  context.fillStyle = "#1a2934";
+  context.fillStyle = "#9b7049";
   context.beginPath();
   context.moveTo(0, horizon);
   context.lineTo(width * 0.18, horizon - height * 0.12);
@@ -44,12 +44,12 @@ function drawScene(width, height) {
   context.fill();
 
   const ground = context.createLinearGradient(0, horizon, 0, height);
-  ground.addColorStop(0, "#203d45");
-  ground.addColorStop(1, "#10262f");
+  ground.addColorStop(0, "#bd955e");
+  ground.addColorStop(1, "#86613e");
   context.fillStyle = ground;
   context.fillRect(0, horizon, width, height - horizon);
 
-  context.strokeStyle = "rgb(117 211 205 / 16%)";
+  context.strokeStyle = "rgb(76 48 29 / 25%)";
   context.lineWidth = 1;
   for (let index = 1; index <= 7; index += 1) {
     const progress = index / 8;
@@ -68,20 +68,24 @@ function drawScene(width, height) {
   }
 
   const playerY = height * 0.76;
-  context.fillStyle = "rgb(5 12 18 / 38%)";
+  context.fillStyle = "rgb(57 37 24 / 32%)";
   context.beginPath();
   context.ellipse(centerX, playerY + height * 0.055, width * 0.055, height * 0.018, 0, 0, Math.PI * 2);
   context.fill();
 
-  context.shadowColor = "#62f0d0";
-  context.shadowBlur = 22;
-  context.fillStyle = "#62f0d0";
+  context.shadowColor = "#f5d47c";
+  context.shadowBlur = 14;
+  context.fillStyle = "#f0cf79";
   context.beginPath();
   context.arc(centerX, playerY, Math.min(width, height) * 0.028, 0, Math.PI * 2);
   context.fill();
   context.shadowBlur = 0;
 
-  context.fillStyle = "#eafffb";
+  context.strokeStyle = "#654327";
+  context.lineWidth = 2;
+  context.stroke();
+
+  context.fillStyle = "#6b472c";
   context.beginPath();
   context.arc(centerX, playerY, Math.min(width, height) * 0.012, 0, Math.PI * 2);
   context.fill();

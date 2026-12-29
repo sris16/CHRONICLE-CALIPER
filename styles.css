@@ -3,18 +3,19 @@
 }
 
 :root {
-  color-scheme: dark;
-  font-family: Arial, sans-serif;
-  background: #263650;
-  color: #f3f5f8;
+  color-scheme: light;
+  font-family: Georgia, "Times New Roman", serif;
+  background: #d8c39b;
+  color: #38291f;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 50% 0, rgb(55 82 110 / 24%), transparent 58%),
-    #10151d;
+    radial-gradient(ellipse at 50% 12%, rgb(255 247 220 / 78%), transparent 58%),
+    repeating-linear-gradient(8deg, rgb(95 67 38 / 3%) 0 1px, transparent 1px 5px),
+    #d8c39b;
 }
 
 .game-shell {
@@ -24,15 +25,27 @@ body {
 }
 
 .page-header {
+  position: relative;
   margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
   text-align: center;
+}
+
+.page-header::after {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(12rem, 60%);
+  height: 1px;
+  background: #9a7045;
+  content: "";
+  transform: translateX(-50%);
 }
 
 .eyebrow,
 .page-description,
-.hud-label,
-.board-placeholder p {
-  color: #a4afbd;
+.hud-label {
+  color: #795c3e;
 }
 
 .eyebrow {
@@ -45,20 +58,25 @@ body {
 
 h1 {
   margin: 0;
+  color: #49311f;
   font-size: clamp(2rem, 6vw, 3.5rem);
-  letter-spacing: -0.045em;
+  font-weight: 600;
+  letter-spacing: 0.015em;
 }
 
 .page-description {
   margin: 0.75rem 0 0;
+  font-style: italic;
 }
 
 .game-panel {
   overflow: hidden;
-  border: 1px solid #293342;
-  border-radius: 1rem;
-  background: #171e28;
-  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 24%);
+  border: 2px solid #795735;
+  border-radius: 0.25rem;
+  background: #f1e3c1;
+  box-shadow:
+    0 1.25rem 3rem rgb(72 48 25 / 22%),
+    inset 0 0 0 4px rgb(121 87 53 / 13%);
 }
 
 .game-hud {
@@ -66,7 +84,10 @@ h1 {
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #293342;
+  border-bottom: 1px solid #b2956a;
+  background:
+    repeating-linear-gradient(0deg, rgb(95 67 38 / 3%) 0 1px, transparent 1px 4px),
+    #ead9b4;
 }
 
 .hud-item {
@@ -76,12 +97,13 @@ h1 {
 .hud-label {
   display: block;
   font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .hud-value {
   margin: 0.35rem 0 0;
+  color: #49311f;
   font-size: 1.125rem;
   font-weight: 700;
 }
@@ -89,6 +111,7 @@ h1 {
 .game-board {
   height: clamp(18rem, 48vw, 30rem);
   overflow: hidden;
+  background: #e8d5ad;
 }
 
 #game-canvas {
